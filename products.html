@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>产品种类卡片墙 - 掌柜账房</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    .page-header {
+      padding: var(--space-24) var(--space-24) var(--space-16);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .page-title {
+      font-size: var(--font-size-title);
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-main);
+    }
+
+    .page-desc {
+      margin-top: var(--space-8);
+      font-size: var(--font-size-body);
+      color: var(--color-text-secondary);
+    }
+
+    .product-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-24) var(--space-32);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-16);
+    }
+
+    .product-card {
+      background: var(--color-card);
+      border-radius: var(--radius-base);
+      padding: var(--space-16);
+      box-shadow: var(--shadow-card);
+    }
+
+    .product-name {
+      font-size: var(--font-size-section);
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-main);
+    }
+
+    .product-unit {
+      margin-top: var(--space-8);
+      display: inline-block;
+      padding: var(--space-4) var(--space-12);
+      border-radius: var(--radius-base);
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+      font-size: var(--font-size-aux);
+    }
+
+    .product-price {
+      margin-top: var(--space-12);
+      font-size: var(--font-size-body);
+      color: var(--color-text-secondary);
+    }
+
+    .product-price strong {
+      color: var(--color-text-main);
+      font-weight: var(--font-weight-medium);
+    }
+
+    /* 窄屏适配 */
+    @media (max-width: 375px) {
+      .product-grid {
+        grid-template-columns: 1fr;
+        padding: 0 var(--space-16) var(--space-24);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1 class="page-title">产品种类</h1>
+    <p class="page-desc">老板维护的品类与计价单位，员工报价时自动带出。</p>
+  </header>
+
+  <main class="product-grid">
+    <article class="product-card">
+      <h2 class="product-name">喷绘</h2>
+      <span class="product-unit">按平米</span>
+      <p class="product-price">基准单价：<strong>25 元/平米</strong></p>
+    </article>
+
+    <article class="product-card">
+      <h2 class="product-name">写真</h2>
+      <span class="product-unit">按平米</span>
+      <p class="product-price">基准单价：<strong>45 元/平米</strong></p>
+    </article>
+
+    <article class="product-card">
+      <h2 class="product-name">KT 板</h2>
+      <span class="product-unit">按张</span>
+      <p class="product-price">基准单价：<strong>60 元/张</strong></p>
+    </article>
+
+    <article class="product-card">
+      <h2 class="product-name">名片</h2>
+      <span class="product-unit">按盒</span>
+      <p class="product-price">基准单价：<strong>30 元/盒</strong></p>
+    </article>
+
+    <article class="product-card">
+      <h2 class="product-name">横幅</h2>
+      <span class="product-unit">按米</span>
+      <p class="product-price">基准单价：<strong>12 元/米</strong></p>
+    </article>
+
+    <article class="product-card">
+      <h2 class="product-name">展架</h2>
+      <span class="product-unit">按套</span>
+      <p class="product-price">基准单价：<strong>80 元/套</strong></p>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# 临时文件
+~$*
+*.tmp
+
+# 编辑器
+.vscode/
+.idea/
+
+# 系统文件
+Thumbs.db
+desktop.ini
+
+# 依赖（本轮原生技术栈，预留）
+node_modules/
+dist/

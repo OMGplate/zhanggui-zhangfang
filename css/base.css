@@ -1,0 +1,80 @@
+/* 全局基础样式：在 variables.css 之后引入 */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text-main);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+  font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+table {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* 统一卡片 */
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-base);
+  padding: var(--space-16);
+  box-shadow: var(--shadow-card);
+}
+
+/* 统一按钮 */
+.btn {
+  height: var(--control-height);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  background: var(--color-card);
+  color: var(--color-text-main);
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+/* 状态标签 */
+.tag {
+  display: inline-block;
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-aux);
+}
+
+.tag-success {
+  color: var(--color-success);
+  background: #f0f9eb;
+}
+
+.tag-danger {
+  color: var(--color-danger);
+  background: #fef0f0;
+}
+
+.tag-warning {
+  color: var(--color-warning);
+  background: #fdf6ec;
+}

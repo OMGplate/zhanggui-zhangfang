@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>样式预览 - 掌柜账房</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <header class="nav" style="height: 56px; background: var(--color-primary); color: #fff; display: flex; align-items: center; padding: 0 24px;">
+    掌柜账房 - 样式预览
+  </header>
+
+  <main style="padding: 24px; max-width: 960px; margin: 0 auto;">
+    <section class="card" style="margin-bottom: 24px;">
+      <h1 style="font-size: var(--font-size-title); margin-bottom: 12px;">页面标题 24px</h1>
+      <h2 style="font-size: var(--font-size-section); margin-bottom: 12px;">区块标题 18px</h2>
+      <p style="color: var(--color-text-main); margin-bottom: 8px;">正文主文字 14px：这是老板视角下的经营总览卡片。</p>
+      <p style="color: var(--color-text-secondary); margin-bottom: 8px;">次要文字 14px：用于说明操作步骤和补充信息。</p>
+      <p style="color: var(--color-text-placeholder);">辅助文字 12px：占位提示、更新时间等弱信息。</p>
+    </section>
+
+    <section class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: var(--font-size-section); margin-bottom: 16px;">按钮与状态标签</h2>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <button class="btn btn-primary">主按钮 40px</button>
+        <button class="btn">普通按钮 40px</button>
+        <span class="tag tag-success">已结清</span>
+        <span class="tag tag-danger">逾期 / 欠款</span>
+        <span class="tag tag-warning">待审批</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size: var(--font-size-section); margin-bottom: 16px;">色板检查</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
+        <div style="padding: 12px; border-radius: 8px; background: var(--color-primary); color: #fff;">主色 #1F4E79</div>
+        <div style="padding: 12px; border-radius: 8px; background: var(--color-bg); color: var(--color-text-main); border: 1px solid var(--color-border-light);">背景 #F5F7FA</div>
+        <div style="padding: 12px; border-radius: 8px; background: var(--color-card); color: var(--color-text-main); border: 1px solid var(--color-border-light);">卡片 #FFFFFF</div>
+        <div style="padding: 12px; border-radius: 8px; background: #f0f9eb; color: var(--color-success);">成功 #67C23A</div>
+        <div style="padding: 12px; border-radius: 8px; background: #fef0f0; color: var(--color-danger);">危险 #F56C6C</div>
+        <div style="padding: 12px; border-radius: 8px; background: #fdf6ec; color: var(--color-warning);">警告 #E6A23C</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
