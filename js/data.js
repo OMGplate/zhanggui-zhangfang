@@ -3,6 +3,10 @@
  */
 (function () {
   const seed = {
+    users: [
+      { account: 'admin', password: '123456', role: 'boss', roleText: '老板' },
+      { account: 'staff', password: '123456', role: 'employee', roleText: '员工' }
+    ],
     products: [
       { id: 'p1', name: '喷绘', unit: '平米', price: 25, cost: 18, urgent: 1.3, bulk: 0.75, old: 0.92 },
       { id: 'p2', name: '写真', unit: '平米', price: 45, cost: 30, urgent: 1.3, bulk: 0.8, old: 0.92 },

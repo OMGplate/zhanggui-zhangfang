@@ -1,10 +1,7 @@
-/* 产品与价格页：数据从 ZZ.load('products') 来，页面只负责渲染和交互 */
+/* 产品与价格页：数据通过 Api.products 读写 */
 (function () {
   const App = window.App;
-  if (!App.isBoss) {
-    // 无权限时 app.js 已经把内容换成提示，这里不再执行
-    return;
-  }
+  if (!App.isBoss) return;
 
   const money = function (n) { return '¥ ' + Number(n).toFixed(2); };
   const productBody = document.getElementById('productBody');
@@ -13,12 +10,10 @@
   const form = document.getElementById('addForm');
   const formError = document.getElementById('formError');
 
-  function products() { return ZZ.load('products'); }
+  let products = [];
 
   function render() {
-    const list = products();
-
-    productBody.innerHTML = list.map(function (p) {
+    productBody.innerHTML = products.map(function (p) {
       const margin = p.price > 0 ? ((p.price - p.cost) / p.price * 100).toFixed(0) : '0';
       return '<tr>' +
         '<td>' + p.name + '</td>' +
@@ -29,7 +24,7 @@
       '</tr>';
     }).join('');
 
-    priceBody.innerHTML = list.map(function (p) {
+    priceBody.innerHTML = products.map(function (p) {
       return '<tr>' +
         '<td>' + p.name + '</td>' +
         '<td class="num">' + money(p.price) + '</td>' +
@@ -69,14 +64,11 @@
     document.getElementById('fName').focus();
   }
 
-  function closeModal() {
-    modal.hidden = true;
-  }
+  function closeModal() { modal.hidden = true; }
 
   document.getElementById('openAddBtn').addEventListener('click', openModal);
   document.getElementById('closeModalBtn').addEventListener('click', closeModal);
   document.getElementById('cancelBtn').addEventListener('click', closeModal);
-
   modal.addEventListener('click', function (event) {
     if (event.target === modal) closeModal();
   });
@@ -93,49 +85,41 @@
     const bulk = Number(document.getElementById('fBulk').value);
     const old = Number(document.getElementById('fOld').value);
 
-    const list = products();
-
-    if (name === '') {
-      formError.textContent = '品类名称不能为空';
-      return;
-    }
-    if (list.some(function (p) { return p.name === name; })) {
+    if (name === '') { formError.textContent = '品类名称不能为空'; return; }
+    if (products.some(function (p) { return p.name === name; })) {
       formError.textContent = '这个品类已经存在了';
       return;
     }
-    if (!(price > 0)) {
-      formError.textContent = '基准单价必须大于 0';
-      return;
-    }
-    if (!(cost >= 0)) {
-      formError.textContent = '成本底线不能为负';
-      return;
-    }
-    if (cost >= price) {
-      formError.textContent = '成本底线不能高于或等于基准单价';
-      return;
-    }
+    if (!(price > 0)) { formError.textContent = '基准单价必须大于 0'; return; }
+    if (!(cost >= 0)) { formError.textContent = '成本底线不能为负'; return; }
+    if (cost >= price) { formError.textContent = '成本底线不能高于或等于基准单价'; return; }
     if (!(urgent > 0) || !(bulk > 0) || !(old > 0)) {
       formError.textContent = '三个调整系数都必须大于 0';
       return;
     }
 
-    list.push({
-      id: 'p' + Date.now(),
-      name: name,
-      unit: unit,
-      price: price,
-      cost: cost,
-      urgent: urgent,
-      bulk: bulk,
-      old: old
-    });
-    ZZ.save('products', list);
-
-    render();
-    closeModal();
-    alert('已新增「' + name + '」，员工报价页立即可选');
+    Api.products.create({
+      name: name, unit: unit, price: price, cost: cost,
+      urgent: urgent, bulk: bulk, old: old
+    })
+      .then(function () { return Api.products.list(); })
+      .then(function (list) {
+        products = list;
+        render();
+        closeModal();
+        alert('已新增「' + name + '」，员工报价页立即可选');
+      })
+      .catch(function (error) {
+        formError.textContent = error.message;
+      });
   });
 
-  render();
+  Api.products.list()
+    .then(function (list) {
+      products = list;
+      render();
+    })
+    .catch(function (error) {
+      productBody.innerHTML = '<tr><td colspan="5" class="empty">加载失败：' + error.message + '</td></tr>';
+    });
 })();

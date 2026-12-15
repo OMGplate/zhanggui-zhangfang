@@ -46,7 +46,9 @@
 │   ├── base.css        全局重置、按钮、卡片、状态标签
 │   └── layout.css      应用外壳（侧边栏/顶栏）、表格、表单、弹窗等通用样式
 ├── js/
-│   ├── data.js         模拟数据 + localStorage 读写（页面与数据分离）
+│   ├── data.js         模拟数据 seed + localStorage 读写（页面与数据分离）
+│   ├── config.js       接口开关：mode = local / http，apiBase
+│   ├── api.js          统一接口层 Api.xxx()（本地模拟 + HTTP 两套适配器）
 │   ├── app.js          登录守卫、角色导航、顶栏、退出
 │   ├── login.js        登录 / 注册
 │   ├── index.js        首页统计（从数据计算）
@@ -56,9 +58,24 @@
 │   ├── ledger.js       收支与欠款
 │   └── report.js       报表
 ├── assets/preview/     各页面验收截图
+├── docs/
+│   └── 后端与数据库评估.md   阿里云接库方案与接口清单
 ├── 登录页教学笔记.md
 └── .gitignore
 ```
+
+## 五、数据与接口层（为接后端预留）
+
+现在的数据链路是：
+
+```
+页面脚本 → Api.xxx() → js/api.js（mode=local）→ localStorage
+```
+
+- 页面**不直接读写 localStorage**，全部走 `window.Api`
+- [js/config.js](js/config.js) 只有两个字段：`mode`（`local` / `http`）和 `apiBase`
+- 接真实后端时：写好接口，把 `mode` 改成 `'http'`、填上 `apiBase`，页面代码不用动
+- 接口清单、请求/响应结构、阿里云（FC/RDS）方案评估与安全注意事项，见 `docs/后端与数据库评估.md`
 
 ## 五、模拟数据说明
 

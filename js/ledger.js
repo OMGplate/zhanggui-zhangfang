@@ -1,4 +1,4 @@
-/* 收支与欠款：两个 tab 的数据渲染与账龄计算 */
+/* 收支与欠款：数据通过 Api.ledger 取，页面只负责渲染 */
 (function () {
   const App = window.App;
   if (!App.isBoss) return;
@@ -14,59 +14,6 @@
     const d = new Date(dateStr);
     return Math.floor((startOfToday() - d) / (24 * 60 * 60 * 1000));
   }
-
-  /* ---------- 项目收支 ---------- */
-  const income = ZZ.load('income').slice().sort(function (a, b) {
-    return a.date < b.date ? 1 : -1;
-  });
-
-  const statusClass = { '已结清': 'tag-success', '未付': 'tag-danger', '定金': 'tag-warning' };
-
-  document.getElementById('incomeBody').innerHTML = income.map(function (item) {
-    return '<tr>' +
-      '<td>' + item.date + '</td>' +
-      '<td>' + item.customer + '</td>' +
-      '<td>' + item.category + '</td>' +
-      '<td class="num">' + money(item.amount) + '</td>' +
-      '<td class="num">' + money(item.cost) + '</td>' +
-      '<td><span class="tag ' + (statusClass[item.status] || 'tag-neutral') + '">' + item.status + '</span></td>' +
-    '</tr>';
-  }).join('');
-
-  const incomeSum = income.reduce(function (sum, i) { return sum + i.amount; }, 0);
-  const costSum = income.reduce(function (sum, i) { return sum + i.cost; }, 0);
-  document.getElementById('incomeSum').textContent =
-    '合计收入 ' + money(incomeSum) + '，合计成本 ' + money(costSum) + '，毛利 ' + money(incomeSum - costSum);
-
-  /* ---------- 往来欠款 ---------- */
-  const debts = ZZ.load('debts');
-
-  function renderDebts(type, tbodyId) {
-    const list = debts.filter(function (d) { return d.type === type; });
-    document.getElementById(tbodyId).innerHTML = list.map(function (d) {
-      const days = daysSince(d.since);
-      const over = days > 30;
-      const color = over ? 'var(--color-danger)' : 'var(--color-warning)';
-      const tagCls = over ? 'tag-danger' : 'tag-warning';
-      return '<tr>' +
-        '<td>' + d.name + '</td>' +
-        '<td class="num">' + money(d.amount) + '</td>' +
-        '<td>' + d.since + '</td>' +
-        '<td class="num" style="color: ' + color + '; font-weight: 500;">' + days + ' 天</td>' +
-        '<td><span class="tag ' + tagCls + '">' + (over ? '超 30 天' : '30 天内') + '</span></td>' +
-      '</tr>';
-    }).join('');
-  }
-
-  renderDebts('客户尾款', 'debtCustomerBody');
-  renderDebts('供应商垫款', 'debtSupplierBody');
-
-  const customerSum = debts.filter(function (d) { return d.type === '客户尾款'; })
-    .reduce(function (s, d) { return s + d.amount; }, 0);
-  const supplierSum = debts.filter(function (d) { return d.type === '供应商垫款'; })
-    .reduce(function (s, d) { return s + d.amount; }, 0);
-  document.getElementById('debtSum').textContent =
-    '客户尾款合计 ' + money(customerSum) + '，供应商垫款合计 ' + money(supplierSum);
 
   /* ---------- 双 tab ---------- */
   const tabIncome = document.getElementById('tabIncome');
@@ -88,8 +35,68 @@
     panelIncome.hidden = true;
   });
 
-  // 支持 ledger.html#debt 直接打开欠款页签，方便演示与测试
   if (window.location.hash === '#debt') {
     tabDebt.click();
   }
+
+  /* ---------- 渲染 ---------- */
+  const statusClass = { '已结清': 'tag-success', '未付': 'tag-danger', '定金': 'tag-warning' };
+
+  function renderIncome(income) {
+    document.getElementById('incomeBody').innerHTML = income.map(function (item) {
+      return '<tr>' +
+        '<td>' + item.date + '</td>' +
+        '<td>' + item.customer + '</td>' +
+        '<td>' + item.category + '</td>' +
+        '<td class="num">' + money(item.amount) + '</td>' +
+        '<td class="num">' + money(item.cost) + '</td>' +
+        '<td><span class="tag ' + (statusClass[item.status] || 'tag-neutral') + '">' + item.status + '</span></td>' +
+      '</tr>';
+    }).join('');
+
+    const incomeSum = income.reduce(function (sum, i) { return sum + i.amount; }, 0);
+    const costSum = income.reduce(function (sum, i) { return sum + i.cost; }, 0);
+    document.getElementById('incomeSum').textContent =
+      '合计收入 ' + money(incomeSum) + '，合计成本 ' + money(costSum) + '，毛利 ' + money(incomeSum - costSum);
+  }
+
+  function renderDebts(debts, type, tbodyId) {
+    const list = debts.filter(function (d) { return d.type === type; });
+    document.getElementById(tbodyId).innerHTML = list.map(function (d) {
+      const days = daysSince(d.since);
+      const over = days > 30;
+      const color = over ? 'var(--color-danger)' : 'var(--color-warning)';
+      const tagCls = over ? 'tag-danger' : 'tag-warning';
+      return '<tr>' +
+        '<td>' + d.name + '</td>' +
+        '<td class="num">' + money(d.amount) + '</td>' +
+        '<td>' + d.since + '</td>' +
+        '<td class="num" style="color: ' + color + '; font-weight: 500;">' + days + ' 天</td>' +
+        '<td><span class="tag ' + tagCls + '">' + (over ? '超 30 天' : '30 天内') + '</span></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function renderDebtSum(debts) {
+    const customerSum = debts.filter(function (d) { return d.type === '客户尾款'; })
+      .reduce(function (s, d) { return s + d.amount; }, 0);
+    const supplierSum = debts.filter(function (d) { return d.type === '供应商垫款'; })
+      .reduce(function (s, d) { return s + d.amount; }, 0);
+    document.getElementById('debtSum').textContent =
+      '客户尾款合计 ' + money(customerSum) + '，供应商垫款合计 ' + money(supplierSum);
+  }
+
+  Promise.all([Api.ledger.income(), Api.ledger.debts()])
+    .then(function (result) {
+      const income = result[0];
+      const debts = result[1];
+      renderIncome(income);
+      renderDebts(debts, '客户尾款', 'debtCustomerBody');
+      renderDebts(debts, '供应商垫款', 'debtSupplierBody');
+      renderDebtSum(debts);
+    })
+    .catch(function (error) {
+      document.getElementById('incomeBody').innerHTML =
+        '<tr><td colspan="6" class="empty">加载失败：' + error.message + '</td></tr>';
+    });
 })();

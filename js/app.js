@@ -11,16 +11,8 @@
     { key: 'report', label: '年度报表', href: 'report.html', roles: ['boss'] }
   ];
 
-  const userText = localStorage.getItem('user');
-  if (userText === null) {
-    window.location.replace('login.html');
-    return;
-  }
-
-  let user;
-  try {
-    user = JSON.parse(userText);
-  } catch (error) {
+  const user = Api.auth.currentUser();
+  if (user === null) {
     window.location.replace('login.html');
     return;
   }
@@ -61,9 +53,9 @@
     '</div>';
 
   document.getElementById('logoutBtn').addEventListener('click', function () {
-    localStorage.removeItem('user');
-    localStorage.removeItem('role');
-    window.location.replace('login.html');
+    Api.auth.logout().then(function () {
+      window.location.replace('login.html');
+    });
   });
 
   /* ---------- 权限守卫：无权的页面直接显示提示，不加载页面脚本 ---------- */

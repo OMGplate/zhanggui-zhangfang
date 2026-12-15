@@ -1,10 +1,11 @@
-/* 后台待办：列表渲染 / 逾期置顶标红 / 勾选完成 / 角色过滤 */
+/* 后台待办：数据通过 Api.todos 读写 */
 (function () {
   const App = window.App;
   const Body = document.getElementById('todoBody');
   const Empty = document.getElementById('emptyText');
   const Reminder = document.getElementById('overdueBar');
   let filter = 'all';
+  let allTodos = [];
 
   function startOfToday() {
     const now = new Date();
@@ -22,7 +23,7 @@
   }
 
   function render() {
-    let list = ZZ.load('todos');
+    let list = allTodos.slice();
 
     // 员工只看自己的任务
     if (App.isEmployee) {
@@ -58,23 +59,26 @@
     Empty.hidden = list.length > 0;
 
     // 逾期提醒条（不受筛选影响）
-    const all = ZZ.load('todos').filter(isOverdue);
-    Reminder.hidden = all.length === 0;
-    if (all.length > 0) {
-      Reminder.innerHTML = '<span>有 ' + all.length + ' 项任务已逾期，已置顶标红</span>';
+    const overdueAll = allTodos.filter(isOverdue);
+    Reminder.hidden = overdueAll.length === 0;
+    if (overdueAll.length > 0) {
+      Reminder.innerHTML = '<span>有 ' + overdueAll.length + ' 项任务已逾期，已置顶标红</span>';
     }
+  }
+
+  function reload() {
+    return Api.todos.list().then(function (list) {
+      allTodos = list;
+      render();
+    });
   }
 
   Body.addEventListener('change', function (event) {
     const id = event.target.dataset.id;
     if (!id) return;
-    const todos = ZZ.load('todos');
-    const todo = todos.find(function (t) { return t.id === id; });
-    if (todo) {
-      todo.done = event.target.checked;
-      ZZ.save('todos', todos);
-      render();
-    }
+    Api.todos.setDone(id, event.target.checked)
+      .then(reload)
+      .catch(function (error) { alert('操作失败：' + error.message); });
   });
 
   const tabs = document.querySelectorAll('.tab[data-filter]');
@@ -86,5 +90,7 @@
     });
   });
 
-  render();
+  reload().catch(function (error) {
+    Body.innerHTML = '<tr><td colspan="6" class="empty">加载失败：' + error.message + '</td></tr>';
+  });
 })();

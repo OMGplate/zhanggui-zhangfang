@@ -1,18 +1,8 @@
-/* 员工报价页：实时算价 / 成本底线校验 / 成交生成待办 */
+/* 员工报价页：品类从 Api.products 来，成交走 Api.quote.deal */
 (function () {
   const App = window.App;
-  const todayStr = function () {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  };
-  const addDays = function (n) {
-    const d = new Date();
-    d.setDate(d.getDate() + n);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  };
   const money = function (n) { return '¥ ' + Number(n).toFixed(2); };
 
-  const products = ZZ.load('products');
   const select = document.getElementById('productSelect');
   const unitText = document.getElementById('unitText');
   const priceLabel = document.getElementById('priceLabel');
@@ -31,18 +21,16 @@
   const errorText = document.getElementById('quoteError');
   const dealBtn = document.getElementById('dealBtn');
 
-  select.innerHTML = products.map(function (p) {
-    return '<option value="' + p.id + '">' + p.name + '</option>';
-  }).join('');
+  let products = [];
+  let lastCalc = null;
 
   function currentProduct() {
     return products.find(function (p) { return p.id === select.value; });
   }
 
-  let lastCalc = null;
-
   function syncProduct() {
     const p = currentProduct();
+    if (!p) return;
     unitText.textContent = p.unit;
     priceLabel.textContent = '基准单价（元/' + p.unit + '）';
     priceValue.textContent = money(p.price);
@@ -51,13 +39,14 @@
     document.getElementById('hintOld').textContent = '×' + p.old;
 
     // 成本底线与毛利只让老板看到
-    const showCost = App.isBoss;
-    floorRow.hidden = !showCost;
-    profitRow.hidden = !showCost;
+    floorRow.hidden = !App.isBoss;
+    profitRow.hidden = !App.isBoss;
   }
 
   function calc() {
     const p = currentProduct();
+    if (!p) return;
+
     const qty = Number(qtyInput.value);
     const urgent = chkUrgent.checked;
     const bulk = chkBulk.checked;
@@ -127,84 +116,52 @@
       return;
     }
 
-    const p = calcResult.p;
-    const qty = calcResult.qty;
     const customer = document.getElementById('customer').value.trim() || '散客';
-    const coefParts = [];
-    if (chkUrgent.checked) coefParts.push('加急');
-    if (chkBulk.checked) coefParts.push('量大');
-    if (chkOld.checked) coefParts.push('老客户');
+    dealBtn.disabled = true;
 
-    /* 1. 生成待办 */
-    const todos = ZZ.load('todos');
-    const base = Math.abs(hashCode(customer + p.name + qty + Date.now())) % 9000 + 1000;
-    const project = customer + ' - ' + p.name + ' ' + qty + p.unit;
-    const lines = [
-      { task: '安排设计', due: addDays(2) },
-      { task: '制作生产', due: addDays(5) },
-      { task: '收尾款', due: addDays(9) }
-    ];
-    lines.forEach(function (line, index) {
-      todos.push({
-        id: 't' + Date.now() + index,
-        project: project,
-        customer: customer,
-        task: line.task,
-        owner: 'staff',
-        ownerName: '小李',
-        due: line.due,
-        done: false
-      });
-    });
-    ZZ.save('todos', todos);
-
-    /* 2. 记一笔收支（未付） */
-    const income = ZZ.load('income');
-    income.push({
-      id: 'i' + Date.now(),
-      date: todayStr(),
+    Api.quote.deal({
       customer: customer,
-      category: p.name,
-      amount: calcResult.total,
-      cost: Math.round(calcResult.floor * 100) / 100,
-      status: '未付'
-    });
-    ZZ.save('income', income);
+      productId: calcResult.p.id,
+      qty: calcResult.qty,
+      options: {
+        urgent: chkUrgent.checked,
+        bulk: chkBulk.checked,
+        old: chkOld.checked
+      }
+    })
+      .then(function (result) {
+        const quote = result.quote;
+        document.getElementById('quoteBody').innerHTML =
+          '<div class="quote-result"><span class="label">单号</span><span style="font-variant-numeric: tabular-nums;">' + quote.number + '</span></div>' +
+          '<div class="quote-result"><span class="label">客户</span><span>' + quote.customer + '</span></div>' +
+          '<div class="quote-result"><span class="label">品类</span><span>' + quote.productName + '（按' + quote.unit + '）</span></div>' +
+          '<div class="quote-result"><span class="label">数量</span><span>' + quote.qty + ' ' + quote.unit + '</span></div>' +
+          '<div class="quote-result"><span class="label">调整项</span><span>' + quote.optionsText + '</span></div>' +
+          '<div class="quote-result"><span class="label">合计报价</span><span class="value">' + money(quote.total) + '</span></div>' +
+          '<p class="note" style="margin-top: 12px;">已自动生成 ' + result.todos.length + ' 条待办：' +
+          result.todos.map(function (t) { return t.task + '（' + t.due + '）'; }).join('，') + '</p>';
 
-    /* 3. 记一笔客户尾款 */
-    const debts = ZZ.load('debts');
-    debts.push({
-      id: 'd' + Date.now(),
-      name: customer,
-      type: '客户尾款',
-      amount: calcResult.total,
-      since: todayStr()
-    });
-    ZZ.save('debts', debts);
-
-    /* 4. 渲染报价单 */
-    document.getElementById('quoteBody').innerHTML =
-      '<div class="quote-result"><span class="label">单号</span><span style="font-variant-numeric: tabular-nums;">BJ' + base + '</span></div>' +
-      '<div class="quote-result"><span class="label">客户</span><span>' + customer + '</span></div>' +
-      '<div class="quote-result"><span class="label">品类</span><span>' + p.name + '（按' + p.unit + '）</span></div>' +
-      '<div class="quote-result"><span class="label">数量</span><span>' + qty + ' ' + p.unit + '</span></div>' +
-      '<div class="quote-result"><span class="label">调整项</span><span>' + (coefParts.length ? coefParts.join(' + ') : '无') + '</span></div>' +
-      '<div class="quote-result"><span class="label">合计报价</span><span class="value">' + money(calcResult.total) + '</span></div>' +
-      '<p class="note" style="margin-top: 12px;">已自动生成 ' + lines.length + ' 条待办：' +
-      lines.map(function (l) { return l.task + '（' + l.due + '）'; }).join('，') + '</p>';
-
-    document.getElementById('quoteCard').hidden = false;
-    errorText.textContent = '';
+        document.getElementById('quoteCard').hidden = false;
+        dealBtn.disabled = false;
+        errorText.textContent = '';
+      })
+      .catch(function (error) {
+        dealBtn.disabled = false;
+        errorText.textContent = error.message;
+      });
   });
 
-  function hashCode(text) {
-    let h = 0;
-    for (let i = 0; i < text.length; i++) {
-      h = (h * 31 + text.charCodeAt(i)) | 0;
-    }
-    return h;
-  }
-
-  syncProduct();
-  calc();
+  /* ---------- 初始化：先取品类，再绑事件 ---------- */
+  Api.products.list()
+    .then(function (list) {
+      products = list;
+      select.innerHTML = products.map(function (p) {
+        return '<option value="' + p.id + '">' + p.name + '</option>';
+      }).join('');
+      syncProduct();
+      calc();
+    })
+    .catch(function (error) {
+      errorText.textContent = '加载品类失败：' + error.message;
+    });
 })();
