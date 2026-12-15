@@ -1,0 +1,97 @@
+# 掌柜账房 —— 小微生意的报价与账务一体管家
+
+> 前端第一轮任务 · 原生 HTML / CSS / JavaScript 静态原型
+> 面向图文广告等小微个体户：统一报价、按项目记账、往来欠款追踪、年度盈亏汇总
+
+## 一、页面与角色
+
+| 页面 | 文件 | 老板 | 员工 | 说明 |
+|---|---|---|---|---|
+| 登录 / 注册 | `login.html` | ✅ | ✅ | 账号密码登录，双角色卡片；注册老板需邀请码 |
+| 首页总览 | `index.html` | ✅ | ✅ | 4 张统计卡 + 逾期提醒条；员工看不到利润 |
+| 产品与价格 | `products.html` | ✅ | — | 双 tab（产品种类 / 价格标准）+ 新增品类弹窗 |
+| 员工报价 | `quote.html` | ✅ | ✅ | 选品类→带出单位单价→实时算价→低于底线锁定→成交 |
+| 后台待办 | `todo.html` | ✅ | ✅ | 自动生成的待办，逾期置顶标红，勾选完成；员工只看自己的 |
+| 收支与欠款 | `ledger.html` | ✅ | — | 双 tab：项目收支流水 / 往来欠款（30 天内橙、超 30 天红） |
+| 年度报表 | `report.html` | ✅ | — | ECharts 饼图 + 柱状图，CDN 失败时退回 CSS 条形图 |
+
+> 权限说明：侧边栏按角色过滤；员工直接输入老板页面地址会被“当前身份无权访问”拦住。
+> **演示阶段权限判断只在前端**，真实上线必须由后端接口校验。
+
+## 二、本地打开
+
+- 用 VS Code 打开本目录，右键 `login.html` → **Open with Live Server**
+- 不要直接双击文件（`file://` 下个别浏览器会限制 localStorage）
+- 演示账号：
+  - 老板 `admin` / `123456`
+  - 员工 `staff` / `123456`
+  - 注册老板需要邀请码 `8888`
+- 访问 `login.html#register` 可直接打开注册页
+
+## 三、演示主线
+
+1. 登录页选「员工」→ 进入
+2. 「员工报价」选喷绘、填 12 平米、勾加急 → 实时出价 ¥390.00 → 点「成交并生成待办」
+3. 自动生成 3 条待办，进「后台待办」查看（逾期项置顶标红）
+4. 退出登录，切「老板」身份 → 首页可见利润，进「年度报表」看品类利润
+5. 老板进「产品与价格」可新增品类，员工报价页立即可选
+
+## 四、目录结构
+
+```
+├── index.html / login.html / products.html / quote.html
+├── todo.html / ledger.html / report.html
+├── css/
+│   ├── variables.css   设计变量：色板、字号、间距、圆角、控件高度
+│   ├── base.css        全局重置、按钮、卡片、状态标签
+│   └── layout.css      应用外壳（侧边栏/顶栏）、表格、表单、弹窗等通用样式
+├── js/
+│   ├── data.js         模拟数据 + localStorage 读写（页面与数据分离）
+│   ├── app.js          登录守卫、角色导航、顶栏、退出
+│   ├── login.js        登录 / 注册
+│   ├── index.js        首页统计（从数据计算）
+│   ├── products.js     产品与价格
+│   ├── quote.js        报价计算与成交联动
+│   ├── todo.js         待办
+│   ├── ledger.js       收支与欠款
+│   └── report.js       报表
+├── assets/preview/     各页面验收截图
+├── 登录页教学笔记.md
+└── .gitignore
+```
+
+## 五、模拟数据说明
+
+- 数据集中在 `js/data.js` 的 `seed`；首次访问时写入 `localStorage`（键前缀 `zzkf.`），之后新增品类、成交、勾选待办都会改本地数据，刷新不丢
+- 页面只负责渲染与交互，数据与展示分离，便于第二轮迁移到 Vue
+- 清空数据：F12 → Console 执行 `Object.keys(localStorage).filter(k => k.startsWith('zzkf.')).forEach(k => localStorage.removeItem(k))` 后刷新
+- 所有页面标注「模拟演示」，未接任何真实接口；密码为明文演示，真实项目必须后端加密存储
+
+## 六、设计规范
+
+- 色板、字号（24/18/14/12）、间距（4/8/12/16/24/32/48）、圆角 8px、控件高 40px 全部来自 `css/variables.css`
+- 状态色只做标签：已结清绿 / 逾期欠款红 / 待审批橙
+- 窄屏（375px）：侧边栏变顶部横向导航，两栏布局自动堆叠，无横向滚动
+
+## 七、部署（GitHub Pages）
+
+1. 在 GitHub 新建仓库（例如 `zhanggui-zhangfang`），不要勾选 README
+2. 本地执行：
+
+```bash
+git remote add origin https://github.com/<你的用户名>/zhanggui-zhangfang.git
+git push -u origin master
+```
+
+3. 仓库 **Settings → Pages**：Source 选 `Deploy from a branch`，Branch 选 `master` / `/ (root)`，保存
+4. 1—2 分钟后访问 `https://<你的用户名>.github.io/zhanggui-zhangfang/login.html`
+5. 检查：资源路径是否 200、各页面跳转是否正常、刷新是否 404
+
+> 本项目是纯静态站点，所有路径均为相对路径，可直接放在 GitHub Pages 子路径下。
+
+## 八、已知限制 / 下一步
+
+- 无后端、无真实登录；密码明文存本地
+- 未做定时器、加载/空/失败三态、Excel 真实导出（按钮为模拟提示）
+- 第二轮计划迁移 Vue 3，可复用 `js/data.js` 的数据结构与 `css/variables.css` 的设计变量
+- 第一阶段目标：7 个页面 + 角色权限 + 完整演示主线 + GitHub Pages 上线

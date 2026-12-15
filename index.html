@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页总览 - 掌柜账房</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+</head>
+<body data-page="index" data-title="首页总览">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-page">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content">
+        <div class="page-head">
+          <div>
+            <h1>经营总览</h1>
+            <p class="page-desc">模拟演示数据：报价、待办、收支连成一条线，数字跟着数据自动变。</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-primary" href="quote.html">去员工报价</a>
+            <a class="btn" href="todo.html">看后台待办</a>
+          </div>
+        </div>
+
+        <section class="reminder" id="reminder" hidden></section>
+
+        <div class="stat-grid" id="statGrid"></div>
+
+        <section class="card">
+          <h2 class="card-title">演示主线（考核时可以一口气走完）</h2>
+          <ol class="steps">
+            <li>登录页选「员工」→ 进「员工报价」选喷绘、填 12 平米、勾加急、实时出价、点「成交」</li>
+            <li>跳到「后台待办」，看到自动生成的「安排设计 / 制作生产 / 收尾款」，逾期项置顶标红</li>
+            <li>退出后用「老板」登录 → 首页能看到成本与毛利，进「年度报表」看品类利润</li>
+          </ol>
+          <p class="note" style="margin-top: 12px;">当前身份：<strong id="roleHint">—</strong></p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - 掌柜账房</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    /* ---------- 页面骨架：整屏居中一张卡片 ---------- */
+    .login-body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-24);
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--color-card);
+      border-radius: var(--radius-base);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* ---------- 左边：品牌区 ---------- */
+    .brand {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-32);
+      padding: var(--space-48) var(--space-32);
+      background: var(--color-primary);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.08), transparent 40%);
+      color: #fff;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-base);
+      background: rgba(255, 255, 255, 0.16);
+      font-size: var(--font-size-section);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .brand-name {
+      font-size: var(--font-size-section);
+      font-weight: var(--font-weight-medium);
+      letter-spacing: 1px;
+    }
+
+    .brand-slogan {
+      font-size: var(--font-size-title);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .brand-desc {
+      margin-top: var(--space-8);
+      font-size: var(--font-size-body);
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .brand-points {
+      margin-top: var(--space-24);
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--space-12);
+      font-size: var(--font-size-body);
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .brand-points li {
+      position: relative;
+      padding-left: var(--space-16);
+    }
+
+    .brand-points li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .brand-foot {
+      font-size: var(--font-size-aux);
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* ---------- 右边：登录 / 注册 ---------- */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--space-48) var(--space-32);
+    }
+
+    /* 顶部两个页签，下划线表示当前在哪一页 */
+    .tab-bar {
+      display: flex;
+      gap: var(--space-24);
+      border-bottom: 1px solid var(--color-border-light);
+      margin-bottom: var(--space-24);
+    }
+
+    .tab-btn {
+      margin-bottom: -1px;
+      padding: var(--space-12) 0;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-body);
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--color-primary);
+    }
+
+    .tab-btn.is-active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .panel-title {
+      font-size: var(--font-size-title);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .panel-sub {
+      margin-top: var(--space-8);
+      font-size: var(--font-size-aux);
+      color: var(--color-text-secondary);
+    }
+
+    /* 两张身份卡 */
+    .role-group {
+      margin-top: var(--space-24);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-12);
+    }
+
+    .role-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      padding: var(--space-16);
+      text-align: left;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-base);
+      background: var(--color-card);
+      color: var(--color-text-main);
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .role-card:hover {
+      border-color: var(--color-primary);
+    }
+
+    .role-card.is-active {
+      border-color: var(--color-primary);
+      background: var(--color-primary-light);
+      box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.08);
+    }
+
+    .role-icon {
+      color: var(--color-primary);
+      line-height: 1;
+    }
+
+    .role-text strong {
+      display: block;
+      font-size: var(--font-size-body);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .role-text small {
+      display: block;
+      margin-top: var(--space-4);
+      font-size: var(--font-size-aux);
+      line-height: var(--line-height-base);
+      color: var(--color-text-secondary);
+    }
+
+    /* 右上角的勾，默认藏起来，选中才出现 */
+    .role-check {
+      position: absolute;
+      top: var(--space-8);
+      right: var(--space-8);
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: #fff;
+      font-size: 10px;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .role-card.is-active .role-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 输入框 */
+    .field {
+      display: block;
+      margin-top: var(--space-16);
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: var(--space-8);
+      font-size: var(--font-size-body);
+      color: var(--color-text-secondary);
+    }
+
+    .field-input {
+      width: 100%;
+      height: var(--control-height);
+      padding: 0 var(--space-12);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-base);
+      background: var(--color-card);
+      color: var(--color-text-main);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-input::placeholder {
+      color: var(--color-text-placeholder);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.12);
+    }
+
+    /* 错误提示：固定高度，出现时不把按钮顶跑 */
+    .form-error {
+      min-height: 18px;
+      margin-top: var(--space-12);
+      font-size: var(--font-size-aux);
+      color: var(--color-danger);
+    }
+
+    .login-btn {
+      width: 100%;
+      margin-top: var(--space-8);
+    }
+
+    .demo-hint {
+      margin-top: var(--space-16);
+      font-size: var(--font-size-aux);
+      line-height: var(--line-height-base);
+      text-align: center;
+      color: var(--color-text-placeholder);
+    }
+
+    /* 用 hidden 属性控制显隐时，保证它真的不占位 */
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ---------- 窄屏：上下摞起来 ---------- */
+    @media (max-width: 768px) {
+      .login-shell {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+      }
+
+      .brand {
+        gap: var(--space-16);
+        padding: var(--space-24);
+      }
+
+      .brand-points {
+        display: none;
+      }
+
+      .brand-slogan {
+        font-size: var(--font-size-section);
+      }
+
+      .panel {
+        padding: var(--space-32) var(--space-24);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .role-group {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="login-body">
+  <div class="login-shell">
+    <!-- 左：品牌区 -->
+    <aside class="brand">
+      <div class="brand-top">
+        <span class="brand-logo">掌</span>
+        <span class="brand-name">掌柜账房</span>
+      </div>
+
+      <div class="brand-body">
+        <p class="brand-slogan">报价有据，账目有底</p>
+        <p class="brand-desc">小微生意的报价与账务一体管家</p>
+        <ul class="brand-points">
+          <li>价格标准统一，员工报价不靠猜</li>
+          <li>成交自动转待办，漏做漏收看得见</li>
+          <li>年末一键合账，哪类赚钱心里有数</li>
+        </ul>
+      </div>
+
+      <p class="brand-foot">模拟演示版 · 数据只存在本机浏览器</p>
+    </aside>
+
+    <!-- 右：登录 / 注册共用一个表单 -->
+    <main class="panel">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn is-active" id="tabLogin">登录</button>
+        <button type="button" class="tab-btn" id="tabRegister">注册</button>
+      </div>
+
+      <h1 class="panel-title" id="panelTitle">欢迎回来</h1>
+      <p class="panel-sub" id="panelSub">先选身份，再进工作台。身份决定你进来能看到什么。</p>
+
+      <div class="role-group" id="roleGroup">
+        <button type="button" class="role-card" data-role="boss">
+          <span class="role-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="7" width="18" height="13" rx="2" />
+              <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
+              <path d="M3 11.5h18" />
+            </svg>
+          </span>
+          <span class="role-text">
+            <strong>我是老板</strong>
+            <small>看成本毛利，管价格标准与全部待办</small>
+          </span>
+          <span class="role-check" aria-hidden="true">✓</span>
+        </button>
+
+        <button type="button" class="role-card" data-role="employee">
+          <span class="role-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4.5 20.5c0-3.6 3.4-5.5 7.5-5.5s7.5 1.9 7.5 5.5" />
+            </svg>
+          </span>
+          <span class="role-text">
+            <strong>我是员工</strong>
+            <small>按标准报价，只做自己的待办</small>
+          </span>
+          <span class="role-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <label class="field">
+          <span class="field-label">账号</span>
+          <input
+            class="field-input"
+            id="account"
+            name="account"
+            type="text"
+            maxlength="16"
+            placeholder="例如：admin"
+            autocomplete="username"
+          >
+        </label>
+
+        <label class="field">
+          <span class="field-label">密码</span>
+          <input
+            class="field-input"
+            id="password"
+            name="password"
+            type="password"
+            placeholder="至少 6 位"
+            autocomplete="current-password"
+          >
+        </label>
+
+        <!-- 只在注册时显示 -->
+        <label class="field" id="confirmField" hidden>
+          <span class="field-label">确认密码</span>
+          <input
+            class="field-input"
+            id="confirmPassword"
+            name="confirmPassword"
+            type="password"
+            placeholder="再输一次，防止手滑"
+            autocomplete="new-password"
+          >
+        </label>
+
+        <!-- 只在「注册 + 老板」时显示 -->
+        <label class="field" id="inviteField" hidden>
+          <span class="field-label">老板邀请码</span>
+          <input
+            class="field-input"
+            id="inviteCode"
+            name="inviteCode"
+            type="text"
+            placeholder="演示邀请码：8888"
+            maxlength="8"
+            autocomplete="off"
+          >
+        </label>
+
+        <p class="form-error" id="errorText" role="alert"></p>
+
+        <button class="btn btn-primary login-btn" type="submit" id="submitBtn">进入工作台</button>
+      </form>
+
+      <p class="demo-hint" id="demoHint">演示账号：admin / staff，密码都是 123456</p>
+    </main>
+  </div>
+
+  <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>年度报表 - 掌柜账房</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+</head>
+<body data-page="report" data-title="年度报表">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-page">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content">
+        <div class="page-head">
+          <div>
+            <h1>年度报表</h1>
+            <p class="page-desc">数据来自「收支与欠款」的本地模拟流水，饼图看利润占比，柱状图看各品类收入。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" id="exportBtn" type="button">导出 Excel</button>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="reportStats"></div>
+
+        <div class="two-col">
+          <section class="card">
+            <h2 class="card-title">各品类利润占比</h2>
+            <div id="pieChart" class="chart-box"></div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">各品类收入</h2>
+            <div id="barChart" class="chart-box"></div>
+          </section>
+        </div>
+
+        <p class="note">图表只使用主色与两个辅助色；分类超过 6 类时，其余合并为「其他」。</p>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>
