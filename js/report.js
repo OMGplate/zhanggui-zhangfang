@@ -4,7 +4,8 @@
   if (!App.isBoss) return;
 
   const money = function (n) { return '¥ ' + Number(n).toLocaleString('zh-CN'); };
-  const COLORS = ['#F07FBF', '#B79CE8', '#8FE3A6'];
+  const COLORS = ['#C98A3C', '#7DB35A', '#5A9BD4'];
+  const FONT = 'Fusion Pixel, PingFang SC, Microsoft YaHei, sans-serif';
 
   function renderCharts(rows) {
     if (typeof echarts === 'undefined') {
@@ -15,6 +16,7 @@
       const pie = echarts.init(document.getElementById('pieChart'));
       pie.setOption({
         color: COLORS,
+        textStyle: { fontFamily: FONT },
         tooltip: { trigger: 'item', formatter: '{b}：{c} 元（{d}%）' },
         legend: { bottom: 0, textStyle: { fontSize: 12 } },
         series: [{
@@ -30,6 +32,7 @@
       const bar = echarts.init(document.getElementById('barChart'));
       bar.setOption({
         color: [COLORS[0]],
+        textStyle: { fontFamily: FONT },
         tooltip: { trigger: 'axis', formatter: function (p) { return p[0].name + '：' + p[0].value + ' 元'; } },
         grid: { left: 48, right: 16, top: 24, bottom: 40 },
         xAxis: { type: 'category', data: rows.map(function (r) { return r.name; }), axisLabel: { fontSize: 12 } },

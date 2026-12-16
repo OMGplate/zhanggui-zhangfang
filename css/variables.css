@@ -1,53 +1,62 @@
 /* 掌柜账房 —— 全局设计变量
- * 本轮技术栈：原生 HTML / CSS / JavaScript
- * 视觉来源：原创 IP 图「喵掌柜」——奶油底色、粗描边、粉紫 + 薄荷绿
+ * 视觉方向：星露谷式像素农场风（羊皮纸 + 木框 + 草绿 + 像素字体）
+ * 字体：Fusion Pixel 12px（SIL OFL 1.1），文件在 assets/fonts/
  */
 
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("../assets/fonts/fusion-pixel-12px.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  /* 主色：猫粉（按钮、选中态、强调） */
-  --color-primary: #F07FBF;
-  --color-primary-dark: #C64E99;
-  --color-primary-light: #FDE3F3;
+  /* 主色：木头金（按钮、选中、强调） */
+  --color-primary: #C98A3C;
+  --color-primary-dark: #8B5A2B;
+  --color-primary-light: #F3DCA6;
 
-  /* 辅助色：薰衣草紫、薄荷绿（只做点缀，不铺大面积） */
-  --color-lilac: #E6D6FA;
-  --color-lilac-light: #F4ECFF;
-  --color-mint: #8FE3A6;
-  --color-mint-light: #E6F9EC;
-  --color-cream: #FBF5EE;
+  /* 辅助色：浅木金、草绿 */
+  --color-lilac: #E3C27F;
+  --color-lilac-light: #F4E3B8;
+  --color-mint: #7DB35A;
+  --color-mint-light: #E4F0C8;
+  --color-cream: #F6E7BE;
 
-  /* 页面背景、卡片底 */
-  --color-bg: #FBF5EE;
-  --color-card: #FFFFFF;
+  /* 页面背景（羊皮纸底）、卡片底 */
+  --color-bg: #E8CF9C;
+  --color-card: #FDF2D0;
 
-  /* 文字：偏紫的近黑色，对应插图的粗描边 */
-  --color-text-main: #1E1B24;
-  --color-text-secondary: #6B5E78;
-  --color-text-placeholder: #9B8FA8;
+  /* 文字：深棕，质感比纯黑柔和 */
+  --color-text-main: #3E2A16;
+  --color-text-secondary: #6B4F2E;
+  --color-text-placeholder: #9C7F57;
 
-  /* 语义色：只做状态标记 */
-  --color-danger: #D9486A;
-  --color-success: #2C9B64;
-  --color-warning: #C9821B;
+  /* 语义色 */
+  --color-danger: #B23A2E;
+  --color-success: #3F7F33;
+  --color-warning: #A66A14;
 
-  /* 边框与辅助线：深色描边是这套画风的关键 */
-  --color-border: #24202B;
-  --color-border-light: #EFE4F5;
-  --color-border-input: #DCCDE8;
+  /* 边框与辅助线：深木色描边 */
+  --color-border: #5A3A1A;
+  --color-border-dark: #4A2E14;
+  --color-border-light: #E3C98F;
+  --color-border-input: #9C7444;
 
-  /* 字号层级：全站只留 4 级 */
+  /* 字号层级 */
   --font-size-title: 24px;
   --font-size-section: 18px;
   --font-size-body: 14px;
   --font-size-aux: 12px;
 
-  /* 行高与字重：贴纸风标题加粗 */
-  --line-height-base: 1.6;
+  /* 行高与字重：像素字体只用 400，避免合成加粗发虚 */
+  --line-height-base: 1.7;
   --font-weight-normal: 400;
-  --font-weight-medium: 600;
-  --font-weight-bold: 700;
+  --font-weight-medium: 400;
+  --font-weight-bold: 400;
 
-  /* 间距系统：8px 网格，只用 4 / 8 / 12 / 16 / 24 / 32 / 48 */
+  /* 间距系统：4 / 8 / 12 / 16 / 24 / 32 / 48 */
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -56,12 +65,12 @@
   --space-32: 32px;
   --space-48: 48px;
 
-  /* 圆角与阴影：大圆角 + 硬边错位投影（贴纸感） */
-  --radius-base: 14px;
-  --radius-sm: 10px;
-  --radius-lg: 20px;
-  --radius-pill: 999px;
-  --shadow-color: rgba(30, 27, 36, 0.16);
+  /* 圆角与阴影：像素风直角 + 硬边投影 */
+  --radius-base: 0;
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;
+  --shadow-color: rgba(58, 36, 16, 0.4);
   --shadow-card: 4px 4px 0 var(--shadow-color);
   --shadow-pop: 6px 6px 0 var(--shadow-color);
 

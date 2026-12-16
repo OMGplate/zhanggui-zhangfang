@@ -29,8 +29,8 @@
 
     panelTitle.textContent = isRegister ? '创建账号' : '欢迎回来';
     panelSub.textContent = isRegister
-      ? '选好身份再注册，账号存进浏览器的本地用户表。'
-      : '先选身份，再进工作台。身份决定你进来能看到什么。';
+      ? '选好身份，填一下账号密码就能用。'
+      : '先选身份，再进工作台。老板看成本，员工看自己的活。';
 
     confirmField.hidden = !isRegister;
     submitBtn.textContent = isRegister ? '注册并进入' : '进入工作台';
