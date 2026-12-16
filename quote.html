@@ -7,8 +7,321 @@
   <link rel="icon" type="image/png" href="assets/ip/xiaomao-head.png">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/ip.css">
   <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/ip.css">
+  <style>
+    /* ---------- 报价页专属布局：表单在左，报价单在右（桌面端吸附） ---------- */
+    .flow-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      font-size: var(--font-size-aux);
+      color: var(--color-text-secondary);
+    }
+
+    .flow-step {
+      padding: var(--space-4) var(--space-12);
+      border: 2px solid var(--color-border-light);
+      background: #FFF8E3;
+    }
+
+    .quote-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--space-16);
+      align-items: start;
+    }
+
+    .quote-form-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-16);
+    }
+
+    .quote-slip-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-16);
+      position: sticky;
+      top: 72px;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-12);
+    }
+
+    .step-head .card-title {
+      margin-bottom: 0;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-primary);
+      border: 2px solid var(--color-border);
+      box-shadow: 2px 2px 0 var(--shadow-color);
+      font-size: var(--font-size-aux);
+      flex-shrink: 0;
+    }
+
+    /* 品类选择：大图块，点一下选中 */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-12);
+    }
+
+    .product-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-4);
+      padding: var(--space-12);
+      text-align: left;
+      border: 3px solid var(--color-border-light);
+      background: #FFF8E3;
+      color: var(--color-text-main);
+      cursor: pointer;
+    }
+
+    .product-tile:hover {
+      border-color: var(--color-border-input);
+      background: #FFF3CE;
+    }
+
+    .product-tile.is-active {
+      border-color: var(--color-border);
+      background: var(--color-primary-light);
+      box-shadow: 3px 3px 0 var(--shadow-color);
+    }
+
+    .tile-name {
+      font-size: var(--font-size-section);
+    }
+
+    .tile-meta {
+      font-size: var(--font-size-aux);
+      color: var(--color-text-secondary);
+    }
+
+    .tile-price {
+      font-size: var(--font-size-body);
+      color: var(--color-primary-dark);
+    }
+
+    .tile-check {
+      position: absolute;
+      right: var(--space-4);
+      top: var(--space-4);
+      font-size: 10px;
+      color: var(--color-primary-dark);
+    }
+
+    /* 数量输入：带加减按钮 */
+    .qty-row {
+      display: flex;
+      gap: var(--space-8);
+    }
+
+    .qty-btn {
+      width: 40px;
+      padding: 0;
+      font-size: var(--font-size-section);
+      flex-shrink: 0;
+    }
+
+    .qty-input {
+      text-align: center;
+      min-width: 0;
+    }
+
+    /* 调整项：方牌开关 */
+    .coef-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-12);
+    }
+
+    .coef-tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      padding: var(--space-12);
+      border: 3px solid var(--color-border-light);
+      background: #FFF8E3;
+      cursor: pointer;
+    }
+
+    .coef-tile:hover {
+      border-color: var(--color-border-input);
+    }
+
+    .coef-tile.is-active {
+      border-color: var(--color-border);
+      background: var(--color-primary-light);
+      box-shadow: 3px 3px 0 var(--shadow-color);
+    }
+
+    .coef-tile input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--color-primary-dark);
+    }
+
+    .coef-name {
+      flex: 1;
+      font-size: var(--font-size-body);
+    }
+
+    .coef-val {
+      font-size: var(--font-size-aux);
+      color: var(--color-primary-dark);
+    }
+
+    /* ---------- 报价单：金额是页面的主角 ---------- */
+    .quote-slip {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-12);
+    }
+
+    .slip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-8);
+    }
+
+    .slip-head .card-title {
+      margin-bottom: 0;
+    }
+
+    .slip-rows {
+      display: grid;
+      gap: var(--space-8);
+      padding-top: var(--space-8);
+      border-top: 2px dashed var(--color-border-light);
+    }
+
+    .slip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-12);
+      font-size: var(--font-size-body);
+      color: var(--color-text-secondary);
+    }
+
+    .slip-row span:last-child {
+      color: var(--color-text-main);
+      text-align: right;
+    }
+
+    .slip-total {
+      padding: var(--space-16);
+      border: 3px solid var(--color-border);
+      background: var(--color-cream);
+      box-shadow: inset 0 0 0 2px #FFF3CE;
+      text-align: center;
+    }
+
+    .slip-total-label {
+      display: block;
+      font-size: var(--font-size-aux);
+      color: var(--color-text-secondary);
+    }
+
+    .slip-amount {
+      display: block;
+      margin-top: var(--space-4);
+      font-size: 36px;
+      line-height: 1.2;
+      color: var(--color-primary-dark);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .slip-amount.is-danger {
+      color: var(--color-danger);
+    }
+
+    .slip-formula {
+      margin-top: var(--space-4);
+      font-size: var(--font-size-aux);
+      color: var(--color-text-placeholder);
+    }
+
+    .warn-text.is-hint {
+      color: var(--color-text-placeholder);
+    }
+
+    .slip-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-8);
+      margin-top: var(--space-4);
+    }
+
+    .slip-actions .btn {
+      height: 48px;
+    }
+
+    .slip-deal {
+      font-size: var(--font-size-section);
+    }
+
+    .todo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      margin-top: var(--space-12);
+    }
+
+    .todo-chip {
+      padding: var(--space-4) var(--space-8);
+      border: 2px solid var(--color-border-light);
+      background: #FFF8E3;
+      font-size: var(--font-size-aux);
+    }
+
+    .todo-chip em {
+      font-style: normal;
+      color: var(--color-text-placeholder);
+      margin-left: var(--space-4);
+    }
+
+    @media (max-width: 900px) {
+      .quote-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .quote-slip-col {
+        position: static;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .coef-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .slip-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body data-page="quote" data-title="员工报价">
   <div class="app-layout">
@@ -21,108 +334,123 @@
         <div class="page-head">
           <div>
             <h1>员工报价</h1>
-            <p class="page-desc">选品类自动带出单位与基准单价；填数量、勾调整项实时算价；低于成本底线锁定提交。</p>
+            <p class="page-desc">选品类 → 填数量 → 勾调整项，右边实时出价；确认后点「成交，生成待办」。</p>
           </div>
         </div>
 
-        <div class="two-col">
-          <!-- 左：报价表单 -->
-          <section class="card">
-            <div class="card-toolbar">
-              <h2 class="card-title">填报价单</h2>
-              <span class="tag tag-neutral">模拟演示</span>
-            </div>
+        <div class="flow-bar">
+          <span class="flow-step">① 选品类</span>
+          <span class="flow-step">② 填数量</span>
+          <span class="flow-step">③ 勾调整项</span>
+          <span class="flow-step">④ 看总价，成交</span>
+        </div>
 
-            <form id="quoteForm" novalidate>
+        <div class="quote-layout">
+          <!-- 左：填单 -->
+          <div class="quote-form-col">
+            <section class="card">
+              <div class="step-head">
+                <span class="step-num">1</span>
+                <h2 class="card-title">选品类</h2>
+                <span class="note">点卡片选中，单价和计价单位会自动带出</span>
+              </div>
+              <div class="product-grid" id="productGrid"></div>
+            </section>
+
+            <section class="card">
+              <div class="step-head">
+                <span class="step-num">2</span>
+                <h2 class="card-title">填数量和客户</h2>
+              </div>
+
               <div class="form-grid">
-                <label class="form-item full">
+                <div class="form-item">
+                  <label class="form-label" for="qty">数量（<span id="unitText">平米</span>）</label>
+                  <div class="qty-row">
+                    <button class="btn qty-btn" id="qtyMinus" type="button" aria-label="数量减一">−</button>
+                    <input class="form-control qty-input" id="qty" type="number" min="0" step="0.5" placeholder="例如：12">
+                    <button class="btn qty-btn" id="qtyPlus" type="button" aria-label="数量加一">+</button>
+                  </div>
+                </div>
+
+                <label class="form-item">
                   <span class="form-label">客户名称</span>
                   <input class="form-control" id="customer" type="text" maxlength="16" placeholder="不填默认「散客」">
                 </label>
+              </div>
+            </section>
 
-                <label class="form-item">
-                  <span class="form-label"><span class="req">*</span>产品种类</span>
-                  <select class="form-control" id="productSelect"></select>
-                </label>
-
-                <label class="form-item">
-                  <span class="form-label"><span class="req">*</span>数量（<span id="unitText">平米</span>）</span>
-                  <input class="form-control" id="qty" type="number" min="0" step="0.5" placeholder="例如：12">
-                </label>
-
-                <div class="form-item full">
-                  <span class="form-label">调整项（可多选，系数相乘）</span>
-                  <div class="check-group">
-                    <label class="check-item">
-                      <input type="checkbox" id="chkUrgent">
-                      <span>加急</span>
-                      <span class="check-hint" id="hintUrgent">×1.3</span>
-                    </label>
-                    <label class="check-item">
-                      <input type="checkbox" id="chkBulk">
-                      <span>量大</span>
-                      <span class="check-hint" id="hintBulk">×0.75</span>
-                    </label>
-                    <label class="check-item">
-                      <input type="checkbox" id="chkOld">
-                      <span>老客户</span>
-                      <span class="check-hint" id="hintOld">×0.92</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="form-item full">
-                  <span class="form-label">带出的基准单价</span>
-                  <div class="quote-result" style="padding-top: 0; border-bottom: 0;">
-                    <span class="label" id="priceLabel">—</span>
-                    <span class="value" id="priceValue">—</span>
-                  </div>
-                </div>
+            <section class="card">
+              <div class="step-head">
+                <span class="step-num">3</span>
+                <h2 class="card-title">勾调整项</h2>
+                <span class="note">可多选，系数相乘</span>
               </div>
 
+              <div class="coef-grid">
+                <label class="coef-tile" id="tileUrgent">
+                  <input type="checkbox" id="chkUrgent">
+                  <span class="coef-name">加急</span>
+                  <span class="coef-val" id="hintUrgent">×1.3</span>
+                </label>
+                <label class="coef-tile" id="tileBulk">
+                  <input type="checkbox" id="chkBulk">
+                  <span class="coef-name">量大</span>
+                  <span class="coef-val" id="hintBulk">×0.75</span>
+                </label>
+                <label class="coef-tile" id="tileOld">
+                  <input type="checkbox" id="chkOld">
+                  <span class="coef-name">老客户</span>
+                  <span class="coef-val" id="hintOld">×0.92</span>
+                </label>
+              </div>
+            </section>
+          </div>
+
+          <!-- 右：报价单 -->
+          <div class="quote-slip-col">
+            <section class="card quote-slip">
+              <div class="slip-head">
+                <h2 class="card-title">报价单</h2>
+                <span class="tag tag-neutral">实时 · 模拟演示</span>
+              </div>
+
+              <div class="slip-rows">
+                <div class="slip-row"><span>品类</span><span id="slipProduct">—</span></div>
+                <div class="slip-row"><span>数量</span><span id="slipQty">—</span></div>
+                <div class="slip-row"><span>调整项</span><span id="slipOptions">无</span></div>
+                <div class="slip-row"><span>客户</span><span id="slipCustomer">散客</span></div>
+              </div>
+
+              <div class="slip-total">
+                <span class="slip-total-label">合计报价</span>
+                <strong class="slip-amount" id="totalText">¥ 0.00</strong>
+                <p class="slip-formula" id="formulaText">先选品类，再填数量</p>
+              </div>
+
+              <div class="slip-rows" id="bossRows">
+                <div class="slip-row"><span>成本底线合计</span><span id="floorText">¥ 0.00</span></div>
+                <div class="slip-row"><span>预期毛利</span><span id="profitText">¥ 0.00</span></div>
+              </div>
+
+              <p class="warn-text" id="warnText">填个数量就能看到报价</p>
               <p class="error-text" id="quoteError" role="alert"></p>
 
-              <div class="page-actions">
-                <button class="btn btn-primary" id="dealBtn" type="submit">成交并生成待办</button>
-                <button class="btn" id="resetBtn" type="button">清空重填</button>
+              <div class="slip-actions">
+                <button class="btn btn-primary slip-deal" id="dealBtn" type="button" disabled>成交，生成待办</button>
+                <button class="btn" id="resetBtn" type="button">清空</button>
               </div>
-            </form>
-          </section>
-
-          <!-- 右：实时结果 + 报价单 -->
-          <div style="display: grid; gap: 16px;">
-            <section class="card">
-              <div class="card-toolbar">
-                <h2 class="card-title">实时结果</h2>
-              </div>
-
-              <div class="quote-result">
-                <span class="label">调整系数</span>
-                <span class="value" id="coefText" style="font-size: 18px;">×1</span>
-              </div>
-              <div class="quote-result">
-                <span class="label">合计报价</span>
-                <span class="value" id="totalText">¥ 0.00</span>
-              </div>
-              <div class="quote-result" id="floorRow" hidden>
-                <span class="label">成本底线合计</span>
-                <span class="value" id="floorText" style="font-size: 18px;">¥ 0.00</span>
-              </div>
-              <div class="quote-result" id="profitRow" hidden>
-                <span class="label">预期毛利</span>
-                <span class="value" id="profitText" style="font-size: 18px;">¥ 0.00</span>
-              </div>
-
-              <p class="warn-text" id="warnText"></p>
             </section>
 
             <section class="card" id="quoteCard" hidden>
-              <div class="card-toolbar">
-                <h2 class="card-title">报价单</h2>
+              <div class="slip-head">
+                <h2 class="card-title">报价单已生成</h2>
                 <span class="tag tag-success">已成交</span>
               </div>
-              <div id="quoteBody"></div>
-              <div style="margin-top: 16px;">
+              <div class="slip-rows" id="quoteCardBody"></div>
+              <p class="note" style="margin-top: 12px;">已自动生成待办：</p>
+              <div class="todo-chips" id="todoChips"></div>
+              <div class="page-actions" style="margin-top: 16px;">
                 <a class="btn btn-primary" href="todo.html">去后台待办查看</a>
               </div>
             </section>

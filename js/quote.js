@@ -1,128 +1,207 @@
-/* 员工报价页：品类从 Api.products 来，成交走 Api.quote.deal */
+/* 员工报价页：大图块选品类 → 实时报价单 → 成交生成待办 */
 (function () {
   const App = window.App;
   const money = function (n) { return '¥ ' + Number(n).toFixed(2); };
 
-  const select = document.getElementById('productSelect');
-  const unitText = document.getElementById('unitText');
-  const priceLabel = document.getElementById('priceLabel');
-  const priceValue = document.getElementById('priceValue');
+  const productGrid = document.getElementById('productGrid');
   const qtyInput = document.getElementById('qty');
+  const qtyMinus = document.getElementById('qtyMinus');
+  const qtyPlus = document.getElementById('qtyPlus');
+  const customerInput = document.getElementById('customer');
+  const unitText = document.getElementById('unitText');
+
   const chkUrgent = document.getElementById('chkUrgent');
   const chkBulk = document.getElementById('chkBulk');
   const chkOld = document.getElementById('chkOld');
-  const coefText = document.getElementById('coefText');
+  const tileUrgent = document.getElementById('tileUrgent');
+  const tileBulk = document.getElementById('tileBulk');
+  const tileOld = document.getElementById('tileOld');
+
+  const slipProduct = document.getElementById('slipProduct');
+  const slipQty = document.getElementById('slipQty');
+  const slipOptions = document.getElementById('slipOptions');
+  const slipCustomer = document.getElementById('slipCustomer');
   const totalText = document.getElementById('totalText');
-  const floorRow = document.getElementById('floorRow');
+  const formulaText = document.getElementById('formulaText');
+  const bossRows = document.getElementById('bossRows');
   const floorText = document.getElementById('floorText');
-  const profitRow = document.getElementById('profitRow');
   const profitText = document.getElementById('profitText');
   const warnText = document.getElementById('warnText');
   const errorText = document.getElementById('quoteError');
   const dealBtn = document.getElementById('dealBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const quoteCard = document.getElementById('quoteCard');
+  const quoteCardBody = document.getElementById('quoteCardBody');
+  const todoChips = document.getElementById('todoChips');
 
   let products = [];
+  let currentProductId = '';
   let lastCalc = null;
 
   function currentProduct() {
-    return products.find(function (p) { return p.id === select.value; });
+    return products.find(function (p) { return p.id === currentProductId; }) || null;
+  }
+
+  function optionNames() {
+    const names = [];
+    if (chkUrgent.checked) names.push('加急');
+    if (chkBulk.checked) names.push('量大');
+    if (chkOld.checked) names.push('老客户');
+    return names.length ? names.join(' + ') : '无';
+  }
+
+  function renderProducts() {
+    productGrid.innerHTML = products.map(function (p) {
+      const active = p.id === currentProductId;
+      return '<button type="button" class="product-tile' + (active ? ' is-active' : '') + '" data-id="' + p.id + '">' +
+        '<span class="tile-name">' + p.name + '</span>' +
+        '<span class="tile-meta">按' + p.unit + '</span>' +
+        '<span class="tile-price">' + money(p.price) + ' / ' + p.unit + '</span>' +
+        (active ? '<span class="tile-check">✓ 已选</span>' : '') +
+      '</button>';
+    }).join('');
   }
 
   function syncProduct() {
     const p = currentProduct();
     if (!p) return;
     unitText.textContent = p.unit;
-    priceLabel.textContent = '基准单价（元/' + p.unit + '）';
-    priceValue.textContent = money(p.price);
     document.getElementById('hintUrgent').textContent = '×' + p.urgent;
     document.getElementById('hintBulk').textContent = '×' + p.bulk;
     document.getElementById('hintOld').textContent = '×' + p.old;
-
-    // 成本底线与毛利只让老板看到
-    floorRow.hidden = !App.isBoss;
-    profitRow.hidden = !App.isBoss;
+    bossRows.hidden = !App.isBoss;
+    calc();
   }
 
   function calc() {
     const p = currentProduct();
-    if (!p) return;
-
     const qty = Number(qtyInput.value);
-    const urgent = chkUrgent.checked;
-    const bulk = chkBulk.checked;
-    const old = chkOld.checked;
+    const validQty = !!p && qty > 0;
+    const customer = customerInput.value.trim() || '散客';
+
+    tileUrgent.classList.toggle('is-active', chkUrgent.checked);
+    tileBulk.classList.toggle('is-active', chkBulk.checked);
+    tileOld.classList.toggle('is-active', chkOld.checked);
+    slipCustomer.textContent = customer;
+
+    if (!p) {
+      slipProduct.textContent = '—';
+      slipQty.textContent = '—';
+      slipOptions.textContent = '无';
+      totalText.textContent = money(0);
+      formulaText.textContent = '请先选择品类';
+      warnText.textContent = '暂无可用品类';
+      dealBtn.disabled = true;
+      lastCalc = null;
+      return;
+    }
+
+    slipProduct.textContent = p.name + '（按' + p.unit + '）';
+    slipQty.textContent = validQty ? qty + ' ' + p.unit : '—';
+    slipOptions.textContent = optionNames();
 
     let coef = 1;
-    if (urgent) coef *= p.urgent;
-    if (bulk) coef *= p.bulk;
-    if (old) coef *= p.old;
+    if (chkUrgent.checked) coef *= p.urgent;
+    if (chkBulk.checked) coef *= p.bulk;
+    if (chkOld.checked) coef *= p.old;
 
-    const validQty = qty > 0;
     const total = validQty ? Math.round(p.price * qty * coef * 100) / 100 : 0;
     const floor = p.cost * qty;
     const profit = total - floor;
     const below = validQty && total < floor;
 
-    coefText.textContent = '×' + (Math.round(coef * 1000) / 1000);
     totalText.textContent = money(total);
     totalText.classList.toggle('is-danger', below);
+    formulaText.textContent = validQty
+      ? p.price + ' 元/' + p.unit + ' × ' + qty + ' × ' + (Math.round(coef * 1000) / 1000)
+      : '填个数量就能看到报价';
+
     floorText.textContent = money(floor);
     profitText.textContent = money(profit);
-    profitText.classList.toggle('is-danger', profit < 0);
+    profitText.classList.toggle('is-danger', validQty && profit < 0);
+    bossRows.hidden = !App.isBoss;
+
     errorText.textContent = '';
 
+    warnText.classList.toggle('is-hint', !validQty);
+
     if (!validQty) {
-      warnText.textContent = '请输入大于 0 的数量';
+      warnText.textContent = '填个数量就能看到报价';
       dealBtn.disabled = true;
+      dealBtn.textContent = '成交，生成待办';
     } else if (below) {
       warnText.textContent = App.isBoss
         ? '低于成本底线，老板可特批成交'
-        : '报价低于成本底线，需老板审批，暂时不能提交';
+        : '低于成本底线，需要老板审批，暂时不能成交';
       dealBtn.disabled = !App.isBoss;
+      dealBtn.textContent = App.isBoss ? '特批成交' : '需老板审批';
     } else {
       warnText.textContent = '';
       dealBtn.disabled = false;
+      dealBtn.textContent = '成交，生成待办';
     }
 
     lastCalc = { p: p, qty: qty, coef: coef, total: total, floor: floor, below: below, validQty: validQty };
   }
 
-  select.addEventListener('change', function () { syncProduct(); calc(); });
+  /* ---------- 事件 ---------- */
+  productGrid.addEventListener('click', function (event) {
+    const tile = event.target.closest('.product-tile');
+    if (!tile) return;
+    currentProductId = tile.dataset.id;
+    renderProducts();
+    syncProduct();
+    qtyInput.focus();
+  });
+
   qtyInput.addEventListener('input', calc);
+  customerInput.addEventListener('input', calc);
   chkUrgent.addEventListener('change', calc);
   chkBulk.addEventListener('change', calc);
   chkOld.addEventListener('change', calc);
 
-  document.getElementById('resetBtn').addEventListener('click', function () {
-    document.getElementById('customer').value = '';
+  qtyMinus.addEventListener('click', function () {
+    const v = Number(qtyInput.value) || 0;
+    qtyInput.value = v > 0 ? v - 1 : 0;
+    calc();
+  });
+
+  qtyPlus.addEventListener('click', function () {
+    const v = Number(qtyInput.value) || 0;
+    qtyInput.value = v + 1;
+    calc();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    customerInput.value = '';
     qtyInput.value = '';
     chkUrgent.checked = false;
     chkBulk.checked = false;
     chkOld.checked = false;
-    document.getElementById('quoteCard').hidden = true;
+    quoteCard.hidden = true;
     calc();
   });
 
   /* ---------- 成交 ---------- */
-  document.getElementById('quoteForm').addEventListener('submit', function (event) {
-    event.preventDefault();
-    const calcResult = lastCalc;
-    if (!calcResult || !calcResult.validQty) {
-      errorText.textContent = '请输入大于 0 的数量';
+  dealBtn.addEventListener('click', function () {
+    const c = lastCalc;
+    if (!c || !c.validQty) {
+      errorText.textContent = '先选品类并填一个大于 0 的数量';
+      qtyInput.focus();
       return;
     }
-    if (calcResult.below && !App.isBoss) {
-      errorText.textContent = '报价低于成本底线，需老板审批';
+    if (c.below && !App.isBoss) {
+      errorText.textContent = '报价低于成本底线，需要老板审批';
       return;
     }
 
-    const customer = document.getElementById('customer').value.trim() || '散客';
+    const customer = customerInput.value.trim() || '散客';
     dealBtn.disabled = true;
 
     Api.quote.deal({
       customer: customer,
-      productId: calcResult.p.id,
-      qty: calcResult.qty,
+      productId: c.p.id,
+      qty: c.qty,
       options: {
         urgent: chkUrgent.checked,
         bulk: chkBulk.checked,
@@ -130,38 +209,40 @@
       }
     })
       .then(function (result) {
-        const quote = result.quote;
-        document.getElementById('quoteBody').innerHTML =
-          '<div class="quote-result"><span class="label">单号</span><span style="font-variant-numeric: tabular-nums;">' + quote.number + '</span></div>' +
-          '<div class="quote-result"><span class="label">客户</span><span>' + quote.customer + '</span></div>' +
-          '<div class="quote-result"><span class="label">品类</span><span>' + quote.productName + '（按' + quote.unit + '）</span></div>' +
-          '<div class="quote-result"><span class="label">数量</span><span>' + quote.qty + ' ' + quote.unit + '</span></div>' +
-          '<div class="quote-result"><span class="label">调整项</span><span>' + quote.optionsText + '</span></div>' +
-          '<div class="quote-result"><span class="label">合计报价</span><span class="value">' + money(quote.total) + '</span></div>' +
-          '<p class="note" style="margin-top: 12px;">已自动生成 ' + result.todos.length + ' 条待办：' +
-          result.todos.map(function (t) { return t.task + '（' + t.due + '）'; }).join('，') + '</p>';
+        const q = result.quote;
+        quoteCardBody.innerHTML =
+          '<div class="slip-row"><span>单号</span><span>' + q.number + '</span></div>' +
+          '<div class="slip-row"><span>客户</span><span>' + q.customer + '</span></div>' +
+          '<div class="slip-row"><span>品类</span><span>' + q.productName + '（按' + q.unit + '）</span></div>' +
+          '<div class="slip-row"><span>数量</span><span>' + q.qty + ' ' + q.unit + '</span></div>' +
+          '<div class="slip-row"><span>调整项</span><span>' + q.optionsText + '</span></div>' +
+          '<div class="slip-row"><span>合计报价</span><span>' + money(q.total) + '</span></div>';
 
-        document.getElementById('quoteCard').hidden = false;
-        dealBtn.disabled = false;
-        errorText.textContent = '';
+        todoChips.innerHTML = result.todos.map(function (t) {
+          return '<span class="todo-chip">' + t.task + '<em>' + t.due + '</em></span>';
+        }).join('');
+
+        quoteCard.hidden = false;
+        calc();
       })
       .catch(function (error) {
-        dealBtn.disabled = false;
+        calc();
         errorText.textContent = error.message;
       });
   });
 
-  /* ---------- 初始化：先取品类，再绑事件 ---------- */
+  /* ---------- 初始化：默认选中第一个品类，直接进入报价状态 ---------- */
   Api.products.list()
     .then(function (list) {
       products = list;
-      select.innerHTML = products.map(function (p) {
-        return '<option value="' + p.id + '">' + p.name + '</option>';
-      }).join('');
+      if (products.length > 0) {
+        currentProductId = products[0].id;
+      }
+      renderProducts();
       syncProduct();
-      calc();
     })
     .catch(function (error) {
+      productGrid.innerHTML = '<p class="empty">加载品类失败：' + error.message + '</p>';
       errorText.textContent = '加载品类失败：' + error.message;
     });
 })();
