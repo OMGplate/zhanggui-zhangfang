@@ -7,10 +7,12 @@
 body {
   margin: 0;
   background-color: var(--color-bg);
+  background-image: radial-gradient(#EFE1D6 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
   color: var(--color-text-main);
   font-size: var(--font-size-body);
   line-height: var(--line-height-base);
-  font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  font-family: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 h1,
@@ -31,50 +33,70 @@ textarea {
   color: inherit;
 }
 
-/* 统一卡片 */
+/* 统一卡片：粗描边 + 硬投影 */
 .card {
   background: var(--color-card);
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-base);
   padding: var(--space-16);
   box-shadow: var(--shadow-card);
 }
 
-/* 统一按钮 */
+/* 统一按钮：描边贴纸感 */
 .btn {
   height: var(--control-height);
   padding: 0 var(--space-16);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-base);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: var(--color-card);
   color: var(--color-text-main);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s;
+}
+
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow-color);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shadow-color);
 }
 
 .btn-primary {
   background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-text-main);
 }
 
-/* 状态标签 */
+.btn-primary:hover {
+  background: #F58CC6;
+}
+
+/* 状态标签：圆肚肚的柔和色块 */
 .tag {
   display: inline-block;
-  padding: var(--space-4) var(--space-12);
-  border-radius: var(--radius-base);
+  padding: 3px var(--space-12);
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-aux);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 .tag-success {
-  color: var(--color-success);
-  background: #f0f9eb;
+  color: #1F7A4C;
+  background: #DDF7E6;
 }
 
 .tag-danger {
-  color: var(--color-danger);
-  background: #fef0f0;
+  color: #C03456;
+  background: #FFE1E8;
 }
 
 .tag-warning {
-  color: var(--color-warning);
-  background: #fdf6ec;
+  color: #A66710;
+  background: #FFF0D6;
 }

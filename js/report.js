@@ -4,7 +4,7 @@
   if (!App.isBoss) return;
 
   const money = function (n) { return '¥ ' + Number(n).toLocaleString('zh-CN'); };
-  const COLORS = ['#1F4E79', '#5B8FF9', '#A8C6E5'];
+  const COLORS = ['#F07FBF', '#B79CE8', '#8FE3A6'];
 
   function renderCharts(rows) {
     if (typeof echarts === 'undefined') {

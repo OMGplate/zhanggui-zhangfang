@@ -1,30 +1,39 @@
 /* 掌柜账房 —— 全局设计变量
  * 本轮技术栈：原生 HTML / CSS / JavaScript
- * 规范来源：Element Plus 中性色 + 项目色板
+ * 视觉来源：原创 IP 图「喵掌柜」——奶油底色、粗描边、粉紫 + 薄荷绿
  */
 
 :root {
-  /* 主色：深蓝，导航栏、主按钮、选中态 */
-  --color-primary: #1F4E79;
-  --color-primary-light: #E8F0F8;
+  /* 主色：猫粉（按钮、选中态、强调） */
+  --color-primary: #F07FBF;
+  --color-primary-dark: #C64E99;
+  --color-primary-light: #FDE3F3;
+
+  /* 辅助色：薰衣草紫、薄荷绿（只做点缀，不铺大面积） */
+  --color-lilac: #E6D6FA;
+  --color-lilac-light: #F4ECFF;
+  --color-mint: #8FE3A6;
+  --color-mint-light: #E6F9EC;
+  --color-cream: #FBF5EE;
 
   /* 页面背景、卡片底 */
-  --color-bg: #F5F7FA;
+  --color-bg: #FBF5EE;
   --color-card: #FFFFFF;
 
-  /* 文字 */
-  --color-text-main: #303133;
-  --color-text-secondary: #606266;
-  --color-text-placeholder: #909399;
+  /* 文字：偏紫的近黑色，对应插图的粗描边 */
+  --color-text-main: #1E1B24;
+  --color-text-secondary: #6B5E78;
+  --color-text-placeholder: #9B8FA8;
 
-  /* 语义色：只做状态标记，不铺大面积背景 */
-  --color-danger: #F56C6C;
-  --color-success: #67C23A;
-  --color-warning: #E6A23C;
+  /* 语义色：只做状态标记 */
+  --color-danger: #D9486A;
+  --color-success: #2C9B64;
+  --color-warning: #C9821B;
 
-  /* 边框与辅助线 */
-  --color-border: #DCDFE6;
-  --color-border-light: #E4E7ED;
+  /* 边框与辅助线：深色描边是这套画风的关键 */
+  --color-border: #24202B;
+  --color-border-light: #EFE4F5;
+  --color-border-input: #DCCDE8;
 
   /* 字号层级：全站只留 4 级 */
   --font-size-title: 24px;
@@ -32,10 +41,11 @@
   --font-size-body: 14px;
   --font-size-aux: 12px;
 
-  /* 行高与字重：行高 1.5；字重只用 400 和 500 */
-  --line-height-base: 1.5;
+  /* 行高与字重：贴纸风标题加粗 */
+  --line-height-base: 1.6;
   --font-weight-normal: 400;
-  --font-weight-medium: 500;
+  --font-weight-medium: 600;
+  --font-weight-bold: 700;
 
   /* 间距系统：8px 网格，只用 4 / 8 / 12 / 16 / 24 / 32 / 48 */
   --space-4: 4px;
@@ -46,9 +56,14 @@
   --space-32: 32px;
   --space-48: 48px;
 
-  /* 圆角与阴影：圆角统一 8px，阴影只有一档 */
-  --radius-base: 8px;
-  --shadow-card: 0 2px 12px rgba(31, 78, 121, 0.08);
+  /* 圆角与阴影：大圆角 + 硬边错位投影（贴纸感） */
+  --radius-base: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-color: rgba(30, 27, 36, 0.16);
+  --shadow-card: 4px 4px 0 var(--shadow-color);
+  --shadow-pop: 6px 6px 0 var(--shadow-color);
 
   /* 控件尺寸 */
   --control-height: 40px;

@@ -64,7 +64,7 @@
     if (content) {
       content.innerHTML =
         '<section class="card ip-tip">' +
-          '<img class="ip-tip-figure" src="assets/ip/xiaomao.png" alt="喵掌柜">' +
+          '<img class="ip-tip-figure" src="assets/ip/xiaomao-head.png" alt="喵掌柜">' +
           '<div>' +
             '<h2 class="card-title">当前身份无权访问</h2>' +
             '<p class="note">「' + current.label + '」只对老板开放。当前登录身份：' + user.roleText + '。</p>' +

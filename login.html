@@ -24,8 +24,9 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: var(--color-card);
-      border-radius: var(--radius-base);
-      box-shadow: var(--shadow-card);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-pop);
       overflow: hidden;
     }
 
@@ -36,11 +37,11 @@
       justify-content: space-between;
       gap: var(--space-32);
       padding: var(--space-48) var(--space-32);
-      background: var(--color-primary);
-      background-image:
-        radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.16), transparent 45%),
-        radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.08), transparent 40%);
-      color: #fff;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.55), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.35), transparent 40%),
+        linear-gradient(150deg, #FFE3F2 0%, #EADDFB 55%, #DDF5EA 100%);
+      color: var(--color-text-main);
     }
 
     .brand-top {
@@ -55,27 +56,28 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: var(--radius-base);
-      background: rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-sm);
+      background: var(--color-card);
+      border: 2px solid var(--color-border);
       font-size: var(--font-size-section);
       font-weight: var(--font-weight-medium);
     }
 
     .brand-name {
       font-size: var(--font-size-section);
-      font-weight: var(--font-weight-medium);
+      font-weight: var(--font-weight-bold);
       letter-spacing: 1px;
     }
 
     .brand-slogan {
       font-size: var(--font-size-title);
-      font-weight: var(--font-weight-medium);
+      font-weight: var(--font-weight-bold);
     }
 
     .brand-desc {
       margin-top: var(--space-8);
       font-size: var(--font-size-body);
-      color: rgba(255, 255, 255, 0.72);
+      color: var(--color-text-secondary);
     }
 
     .brand-points {
@@ -85,7 +87,7 @@
       display: grid;
       gap: var(--space-12);
       font-size: var(--font-size-body);
-      color: rgba(255, 255, 255, 0.82);
+      color: var(--color-text-main);
     }
 
     .brand-points li {
@@ -101,12 +103,12 @@
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.7);
+      background: var(--color-primary-dark);
     }
 
     .brand-foot {
       font-size: var(--font-size-aux);
-      color: rgba(255, 255, 255, 0.55);
+      color: var(--color-text-placeholder);
     }
 
     /* ---------- 右边：登录 / 注册 ---------- */
@@ -121,15 +123,15 @@
     .tab-bar {
       display: flex;
       gap: var(--space-24);
-      border-bottom: 1px solid var(--color-border-light);
+      border-bottom: 2px solid var(--color-border-light);
       margin-bottom: var(--space-24);
     }
 
     .tab-btn {
-      margin-bottom: -1px;
+      margin-bottom: -2px;
       padding: var(--space-12) 0;
       border: 0;
-      border-bottom: 2px solid transparent;
+      border-bottom: 3px solid transparent;
       background: none;
       color: var(--color-text-secondary);
       font-size: var(--font-size-body);
@@ -138,18 +140,18 @@
     }
 
     .tab-btn:hover {
-      color: var(--color-primary);
+      color: var(--color-primary-dark);
     }
 
     .tab-btn.is-active {
-      color: var(--color-primary);
+      color: var(--color-text-main);
       border-bottom-color: var(--color-primary);
-      font-weight: var(--font-weight-medium);
+      font-weight: var(--font-weight-bold);
     }
 
     .panel-title {
       font-size: var(--font-size-title);
-      font-weight: var(--font-weight-medium);
+      font-weight: var(--font-weight-bold);
     }
 
     .panel-sub {
@@ -173,7 +175,7 @@
       gap: var(--space-8);
       padding: var(--space-16);
       text-align: left;
-      border: 1px solid var(--color-border);
+      border: 2px solid var(--color-border-input);
       border-radius: var(--radius-base);
       background: var(--color-card);
       color: var(--color-text-main);
@@ -182,17 +184,18 @@
     }
 
     .role-card:hover {
-      border-color: var(--color-primary);
+      border-color: var(--color-border);
+      background: #FFFBF4;
     }
 
     .role-card.is-active {
-      border-color: var(--color-primary);
+      border-color: var(--color-border);
       background: var(--color-primary-light);
-      box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.08);
+      box-shadow: 3px 3px 0 var(--shadow-color);
     }
 
     .role-icon {
-      color: var(--color-primary);
+      color: var(--color-primary-dark);
       line-height: 1;
     }
 
@@ -222,7 +225,7 @@
       justify-content: center;
       border-radius: 50%;
       background: var(--color-primary);
-      color: #fff;
+      color: var(--color-text-main);
       font-size: 10px;
       line-height: 1;
       opacity: 0;
@@ -252,8 +255,8 @@
       width: 100%;
       height: var(--control-height);
       padding: 0 var(--space-12);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-base);
+      border: 2px solid var(--color-border-input);
+      border-radius: var(--radius-sm);
       background: var(--color-card);
       color: var(--color-text-main);
       transition: border-color 0.2s, box-shadow 0.2s;
@@ -265,8 +268,8 @@
 
     .field-input:focus {
       outline: none;
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.12);
+      border-color: var(--color-border);
+      box-shadow: 0 0 0 3px rgba(240, 127, 191, 0.35);
     }
 
     /* 错误提示：固定高度，出现时不把按钮顶跑 */
