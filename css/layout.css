@@ -771,6 +771,48 @@ a.btn {
   background: var(--color-primary);
 }
 
+/* ---------- 经营场景卡片 ---------- */
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-16);
+}
+
+.scene-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--color-card);
+  border: 3px solid var(--color-border);
+  box-shadow: inset 0 0 0 2px #FFF3CE, var(--shadow-card);
+}
+
+.scene-card.is-coming {
+  opacity: 0.85;
+}
+
+.scene-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.scene-head h2 {
+  font-size: var(--font-size-section);
+}
+
+.scene-desc {
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+  min-height: 44px;
+}
+
+.scene-card .btn {
+  align-self: flex-start;
+}
+
 /* ---------- 窄屏 ---------- */
 @media (max-width: 768px) {
   .app-layout {

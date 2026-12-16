@@ -3,6 +3,7 @@
  */
 (function () {
   const NAV = [
+    { key: 'scenes', label: '经营场景', href: 'scenes.html', roles: ['boss', 'employee'] },
     { key: 'index', label: '首页总览', href: 'index.html', roles: ['boss', 'employee'] },
     { key: 'products', label: '产品与价格', href: 'products.html', roles: ['boss'] },
     { key: 'quote', label: '员工报价', href: 'quote.html', roles: ['boss', 'employee'] },

@@ -26,6 +26,7 @@
       account: user.account,
       role: user.role,
       roleText: user.roleText,
+      shopId: user.shopId || '',
       loginAt: new Date().toLocaleString('zh-CN')
     };
     localStorage.setItem('role', user.role);
@@ -62,23 +63,34 @@
     auth: {
       currentUser: readSession,
 
-      login: function (account, password, role) {
+      login: function (account, password, role, shopId) {
         return new Promise(function (resolve, reject) {
-          const users = ZZ.load('users');
+          const users = ZZ.load('users').map(function (u) {
+            if (!u.shopId) u.shopId = 's1';
+            return u;
+          });
           const user = users.find(function (u) { return u.account === account; });
           if (!user) { reject(fail('这个账号还没注册，点上面的「注册」先建一个')); return; }
           if (user.password !== password) { reject(fail('密码不对，再试一次')); return; }
+          if (shopId && user.shopId !== shopId) {
+            reject(fail('这个账号不属于所选公司/店铺，请重新选择'));
+            return;
+          }
           if (user.role !== role) {
             reject(fail('这个账号注册的身份是「' + user.roleText + '」，请选择对应身份'));
             return;
           }
+          localStorage.setItem('zzkf.currentShopId', user.shopId);
           resolve(saveSession(user));
         });
       },
 
       register: function (payload) {
         return new Promise(function (resolve, reject) {
-          const users = ZZ.load('users');
+          const users = ZZ.load('users').map(function (u) {
+            if (!u.shopId) u.shopId = 's1';
+            return u;
+          });
           if (users.some(function (u) { return u.account === payload.account; })) {
             reject(fail('这个账号已经注册过了，直接登录吧'));
             return;
@@ -87,15 +99,79 @@
             reject(fail('老板邀请码不对，演示邀请码是 8888'));
             return;
           }
+          const shop = ZZ.findShop(payload.shopId);
+          if (!shop || shop.id !== payload.shopId) {
+            reject(fail('请先选择公司/店铺'));
+            return;
+          }
           const user = {
             account: payload.account,
             password: payload.password,
             role: payload.role,
             roleText: payload.role === 'boss' ? '老板' : '员工',
+            shopId: shop.id,
             createdAt: new Date().toLocaleString('zh-CN')
           };
           users.push(user);
           ZZ.save('users', users);
+          localStorage.setItem('zzkf.currentShopId', shop.id);
+          resolve(saveSession(user));
+        });
+      },
+
+      // 登录页「新建公司」：同时创建公司 + 老板账号
+      registerCompany: function (payload) {
+        return new Promise(function (resolve, reject) {
+          const shopName = String(payload.shopName || '').trim();
+          const account = String(payload.account || '').trim();
+          if (shopName === '') { reject(fail('请填写公司名称')); return; }
+          if (account === '') { reject(fail('请填写老板账号')); return; }
+          if (String(payload.password || '').length < 6) { reject(fail('密码至少 6 位')); return; }
+
+          const shops = ZZ.shops();
+          if (shops.some(function (s) { return s.name === shopName; })) {
+            reject(fail('已经有同名公司了'));
+            return;
+          }
+
+          const mod = window.ZZ_MODULES && window.ZZ_MODULES[payload.moduleId];
+          if (!mod) { reject(fail('请选择一个经营场景')); return; }
+          if (mod.status !== 'ready') { reject(fail('这个经营场景还在准备中')); return; }
+
+          const users = ZZ.load('users').map(function (u) {
+            if (!u.shopId) u.shopId = 's1';
+            return u;
+          });
+          if (users.some(function (u) { return u.account === account; })) {
+            reject(fail('这个账号已经被使用了，换一个账号名'));
+            return;
+          }
+
+          const shop = {
+            id: 's' + Date.now(),
+            name: shopName,
+            moduleId: mod.id,
+            createdAt: new Date().toLocaleString('zh-CN')
+          };
+          shops.push(shop);
+          ZZ.save('shops', shops);
+
+          ZZ.saveShop(shop.id, 'products', ZZ.deepCopy(mod.products || []));
+          ZZ.saveShop(shop.id, 'todos', []);
+          ZZ.saveShop(shop.id, 'income', []);
+          ZZ.saveShop(shop.id, 'debts', []);
+
+          const user = {
+            account: account,
+            password: payload.password,
+            role: 'boss',
+            roleText: '老板',
+            shopId: shop.id,
+            createdAt: new Date().toLocaleString('zh-CN')
+          };
+          users.push(user);
+          ZZ.save('users', users);
+          localStorage.setItem('zzkf.currentShopId', shop.id);
           resolve(saveSession(user));
         });
       },
@@ -445,8 +521,8 @@
     auth: {
       currentUser: readSession,
 
-      login: function (account, password, role) {
-        return request('POST', '/auth/login', { account: account, password: password, role: role })
+      login: function (account, password, role, shopId) {
+        return request('POST', '/auth/login', { account: account, password: password, role: role, shopId: shopId })
           .then(function (res) {
             if (res.token) localStorage.setItem('token', res.token);
             return saveSession(res.user || res);
@@ -455,6 +531,14 @@
 
       register: function (payload) {
         return request('POST', '/auth/register', payload)
+          .then(function (res) {
+            if (res.token) localStorage.setItem('token', res.token);
+            return saveSession(res.user || res);
+          });
+      },
+
+      registerCompany: function (payload) {
+        return request('POST', '/auth/register-company', payload)
           .then(function (res) {
             if (res.token) localStorage.setItem('token', res.token);
             return saveSession(res.user || res);

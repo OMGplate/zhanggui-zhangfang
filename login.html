@@ -139,6 +139,7 @@
       flex-direction: column;
       justify-content: center;
       padding: var(--space-48) var(--space-32);
+      min-width: 0;
     }
 
     .tab-bar {
@@ -317,6 +318,128 @@
       display: none !important;
     }
 
+    /* ---------- 公司 / 店铺选择 ---------- */
+    .company-bar {
+      margin-bottom: var(--space-16);
+    }
+
+    .company-label {
+      display: block;
+      margin-bottom: var(--space-8);
+      font-size: var(--font-size-aux);
+      color: var(--color-text-secondary);
+    }
+
+    .company-row {
+      display: flex;
+      gap: var(--space-8);
+    }
+
+    .company-select {
+      flex: 1;
+      min-width: 0;
+      height: var(--control-height);
+      padding: 0 var(--space-8);
+      border: 3px solid var(--color-border-input);
+      background: #FFF8E3;
+      color: var(--color-text-main);
+      font-size: var(--font-size-body);
+    }
+
+    .company-row .btn {
+      height: var(--control-height);
+      padding: 0 var(--space-12);
+      font-size: var(--font-size-aux);
+      white-space: nowrap;
+    }
+
+    /* 新建公司弹窗（登录页独立样式） */
+    .company-modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-24);
+      background: rgba(58, 36, 16, 0.55);
+    }
+
+    .company-modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--color-card);
+      border: 3px solid var(--color-border);
+      box-shadow: inset 0 0 0 2px #FFF3CE, var(--shadow-pop);
+    }
+
+    .company-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-16);
+      border-bottom: 3px solid var(--color-border-light);
+    }
+
+    .company-modal-head h2 {
+      font-size: var(--font-size-section);
+    }
+
+    .company-modal-body {
+      padding: var(--space-16);
+    }
+
+    .company-modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-8);
+      padding: var(--space-16);
+      border-top: 3px solid var(--color-border-light);
+    }
+
+    .company-modal .field {
+      margin-top: var(--space-12);
+    }
+
+    .company-modal .field:first-child {
+      margin-top: 0;
+    }
+
+    .module-options {
+      display: grid;
+      gap: var(--space-8);
+    }
+
+    .module-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      padding: var(--space-12);
+      border: 2px solid var(--color-border-light);
+      background: #FFF8E3;
+      cursor: pointer;
+    }
+
+    .module-option.is-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .module-option input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--color-primary-dark);
+    }
+
+    .module-desc {
+      margin-left: auto;
+      font-size: var(--font-size-aux);
+      color: var(--color-text-secondary);
+      text-align: right;
+    }
+
     /* ---------- 窄屏：上下摞起来 ---------- */
     @media (max-width: 768px) {
       .login-shell {
@@ -350,6 +473,15 @@
       .role-group {
         grid-template-columns: 1fr;
       }
+
+      .company-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .company-select {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -382,7 +514,7 @@
           </div>
           <span class="ip-3d-shadow" aria-hidden="true"></span>
         </div>
-        <p class="ip-bubble is-inverse"><span class="ip-name">喵掌柜：</span>先「注册」建账号，再选身份登录。</p>
+        <p class="ip-bubble is-inverse"><span class="ip-name">喵掌柜：</span>先选公司，再选身份登录；没公司就先「新建公司」。</p>
       </div>
 
       <p class="brand-foot">模拟演示版 · 数据只存在本机浏览器</p>
@@ -390,13 +522,21 @@
 
     <!-- 右：登录 / 注册共用一个表单 -->
     <main class="panel">
+      <div class="company-bar">
+        <label class="company-label" for="companySelect">公司 / 店铺</label>
+        <div class="company-row">
+          <select class="company-select" id="companySelect" aria-label="选择公司或店铺"></select>
+          <button class="btn" id="newCompanyBtn" type="button">＋ 新建公司</button>
+        </div>
+      </div>
+
       <div class="tab-bar">
         <button type="button" class="tab-btn is-active" id="tabLogin">登录</button>
         <button type="button" class="tab-btn" id="tabRegister">注册</button>
       </div>
 
       <h1 class="panel-title" id="panelTitle">欢迎回来</h1>
-      <p class="panel-sub" id="panelSub">先选身份，再进工作台。老板看成本，员工看自己的活。</p>
+      <p class="panel-sub" id="panelSub">先选公司和身份，再进经营场景。老板看成本，员工看自己的活。</p>
 
       <div class="role-group" id="roleGroup">
         <button type="button" class="role-card" data-role="boss">
@@ -493,11 +633,44 @@
 
         <p class="form-error" id="errorText" role="alert"></p>
 
-        <button class="btn btn-primary login-btn" type="submit" id="submitBtn">进入工作台</button>
+        <button class="btn btn-primary login-btn" type="submit" id="submitBtn">进入经营场景</button>
       </form>
 
-      <p class="demo-hint" id="demoHint">演示账号：admin / staff，密码都是 123456</p>
+      <p class="demo-hint" id="demoHint">演示账号 admin / staff 属于「掌柜广告店」，密码 123456</p>
     </main>
+  </div>
+
+  <!-- 新建公司 / 店铺弹窗 -->
+  <div class="company-modal-mask" id="companyModal" hidden>
+    <div class="company-modal" role="dialog" aria-modal="true" aria-labelledby="companyModalTitle">
+      <div class="company-modal-head">
+        <h2 id="companyModalTitle">新建公司 / 店铺</h2>
+        <button class="btn" id="companyModalClose" type="button" style="height: 32px; padding: 0 12px; font-size: var(--font-size-aux);">关闭</button>
+      </div>
+      <div class="company-modal-body">
+        <label class="field">
+          <span class="field-label">公司名称</span>
+          <input class="field-input" id="newCompanyName" type="text" maxlength="16" placeholder="例如：二楼广告店">
+        </label>
+        <div class="field">
+          <span class="field-label">经营场景</span>
+          <div class="module-options" id="companyModuleOptions"></div>
+        </div>
+        <label class="field">
+          <span class="field-label">老板账号</span>
+          <input class="field-input" id="newBossAccount" type="text" maxlength="16" placeholder="例如：laoban2">
+        </label>
+        <label class="field">
+          <span class="field-label">密码（至少 6 位）</span>
+          <input class="field-input" id="newBossPassword" type="password" placeholder="至少 6 位">
+        </label>
+        <p class="form-error" id="companyError" role="alert"></p>
+      </div>
+      <div class="company-modal-foot">
+        <button class="btn" id="companyCancel" type="button">取消</button>
+        <button class="btn btn-primary" id="companyCreate" type="button">创建并进入</button>
+      </div>
+    </div>
   </div>
 
   <script src="js/modules.js"></script>

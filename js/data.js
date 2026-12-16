@@ -8,8 +8,8 @@
 
   const seed = {
     users: [
-      { account: 'admin', password: '123456', role: 'boss', roleText: '老板' },
-      { account: 'staff', password: '123456', role: 'employee', roleText: '员工' }
+      { account: 'admin', password: '123456', role: 'boss', roleText: '老板', shopId: 's1' },
+      { account: 'staff', password: '123456', role: 'employee', roleText: '员工', shopId: 's1' }
     ],
     // 默认店铺 s1（广告制作店）的演示数据
     todos: [
