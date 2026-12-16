@@ -1,0 +1,109 @@
+/* IP 指引人物「喵掌柜」：头像、气泡、提示卡、空状态 */
+
+.ip-avatar {
+  width: 32px;
+  height: 32px;
+  display: block;
+  object-fit: contain;
+}
+
+/* 侧边栏 / 登录页品牌位：去掉底色，直接用猫头像 */
+.brand-logo.is-ip {
+  background: transparent;
+  padding: 0;
+}
+
+/* 通用提示卡：左边猫，右边气泡 */
+.ip-tip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.ip-tip-figure {
+  width: 64px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.ip-bubble {
+  position: relative;
+  flex: 1;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-base);
+  background: var(--color-primary-light);
+  color: var(--color-text-main);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+}
+
+.ip-bubble::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--color-primary-light);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.ip-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  margin-right: var(--space-4);
+}
+
+/* 深色品牌区上的反色气泡（登录页） */
+.ip-bubble.is-inverse {
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: var(--font-size-aux);
+}
+
+.ip-bubble.is-inverse::before {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ip-bubble.is-inverse .ip-name {
+  color: #fff;
+}
+
+.ip-brand {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-16);
+}
+
+.ip-brand-figure {
+  width: 84px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+/* 空状态：猫 + 一句话 */
+.ip-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-32) var(--space-16);
+  text-align: center;
+  font-size: var(--font-size-aux);
+  color: var(--color-text-placeholder);
+}
+
+.ip-empty img {
+  width: 72px;
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  .ip-tip-figure {
+    width: 48px;
+  }
+
+  .ip-brand-figure {
+    width: 64px;
+  }
+}

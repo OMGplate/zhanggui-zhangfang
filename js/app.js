@@ -33,7 +33,7 @@
 
   sidebar.innerHTML =
     '<div class="brand">' +
-      '<span class="brand-logo">掌</span>' +
+      '<span class="brand-logo is-ip"><img class="ip-avatar" src="assets/ip/xiaomao-head.png" alt="喵掌柜"></span>' +
       '<div>' +
         '<p class="brand-name">掌柜账房</p>' +
         '<p class="brand-sub">模拟演示版</p>' +
@@ -63,12 +63,15 @@
     const content = document.querySelector('.page-content');
     if (content) {
       content.innerHTML =
-        '<section class="card">' +
-          '<h2 class="card-title">当前身份无权访问</h2>' +
-          '<p class="note">「' + current.label + '」只对老板开放。当前登录身份：' + user.roleText + '。</p>' +
-          '<div class="page-actions" style="margin-top: 16px;">' +
-            '<a class="btn btn-primary" href="index.html">返回首页</a>' +
-            '<a class="btn" href="login.html">切换身份</a>' +
+        '<section class="card ip-tip">' +
+          '<img class="ip-tip-figure" src="assets/ip/xiaomao.png" alt="喵掌柜">' +
+          '<div>' +
+            '<h2 class="card-title">当前身份无权访问</h2>' +
+            '<p class="note">「' + current.label + '」只对老板开放。当前登录身份：' + user.roleText + '。</p>' +
+            '<div class="page-actions" style="margin-top: 16px;">' +
+              '<a class="btn btn-primary" href="index.html">返回首页</a>' +
+              '<a class="btn" href="login.html">切换身份</a>' +
+            '</div>' +
           '</div>' +
         '</section>';
     }

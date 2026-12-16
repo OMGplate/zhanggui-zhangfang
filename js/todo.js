@@ -58,8 +58,10 @@
 
     Empty.hidden = list.length > 0;
 
-    // 逾期提醒条（不受筛选影响）
-    const overdueAll = allTodos.filter(isOverdue);
+    // 逾期提醒条（不受筛选影响，但员工只统计自己的任务）
+    const overdueAll = allTodos
+      .filter(function (t) { return !App.isEmployee || t.owner === App.user.account; })
+      .filter(isOverdue);
     Reminder.hidden = overdueAll.length === 0;
     if (overdueAll.length > 0) {
       Reminder.innerHTML = '<span>有 ' + overdueAll.length + ' 项任务已逾期，已置顶标红</span>';
