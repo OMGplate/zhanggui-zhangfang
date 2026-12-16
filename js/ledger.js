@@ -1,9 +1,14 @@
-/* 收支与欠款：数据通过 Api.ledger 取，页面只负责渲染 */
+/* 收支与欠款：数据通过 Api.ledger 取，页面只负责渲染与筛选 */
 (function () {
   const App = window.App;
   if (!App.isBoss) return;
 
   const money = function (n) { return '¥ ' + Number(n).toLocaleString('zh-CN'); };
+  const Search = document.getElementById('searchInput');
+
+  let keyword = '';
+  let allIncome = [];
+  let allDebts = [];
 
   function startOfToday() {
     const now = new Date();
@@ -35,7 +40,8 @@
     panelIncome.hidden = true;
   });
 
-  if (window.location.hash === '#debt') {
+  const params = new URLSearchParams(location.search);
+  if (params.get('tab') === 'debt' || window.location.hash === '#debt') {
     tabDebt.click();
   }
 
@@ -43,16 +49,21 @@
   const statusClass = { '已结清': 'tag-success', '未付': 'tag-danger', '定金': 'tag-warning' };
 
   function renderIncome(income) {
-    document.getElementById('incomeBody').innerHTML = income.map(function (item) {
-      return '<tr>' +
-        '<td>' + item.date + '</td>' +
-        '<td>' + item.customer + '</td>' +
-        '<td>' + item.category + '</td>' +
-        '<td class="num">' + money(item.amount) + '</td>' +
-        '<td class="num">' + money(item.cost) + '</td>' +
-        '<td><span class="tag ' + (statusClass[item.status] || 'tag-neutral') + '">' + item.status + '</span></td>' +
-      '</tr>';
-    }).join('');
+    if (income.length === 0) {
+      document.getElementById('incomeBody').innerHTML =
+        '<tr><td colspan="6" class="empty">没有找到匹配的流水，换个词试试</td></tr>';
+    } else {
+      document.getElementById('incomeBody').innerHTML = income.map(function (item) {
+        return '<tr>' +
+          '<td>' + item.date + '</td>' +
+          '<td>' + item.customer + '</td>' +
+          '<td>' + item.category + '</td>' +
+          '<td class="num">' + money(item.amount) + '</td>' +
+          '<td class="num">' + money(item.cost) + '</td>' +
+          '<td><span class="tag ' + (statusClass[item.status] || 'tag-neutral') + '">' + item.status + '</span></td>' +
+        '</tr>';
+      }).join('');
+    }
 
     const incomeSum = income.reduce(function (sum, i) { return sum + i.amount; }, 0);
     const costSum = income.reduce(function (sum, i) { return sum + i.cost; }, 0);
@@ -62,6 +73,11 @@
 
   function renderDebts(debts, type, tbodyId) {
     const list = debts.filter(function (d) { return d.type === type; });
+    if (list.length === 0) {
+      document.getElementById(tbodyId).innerHTML =
+        '<tr><td colspan="5" class="empty">没有找到匹配的欠款，换个词试试</td></tr>';
+      return;
+    }
     document.getElementById(tbodyId).innerHTML = list.map(function (d) {
       const days = daysSince(d.since);
       const over = days > 30;
@@ -86,14 +102,41 @@
       '客户尾款合计 ' + money(customerSum) + '，供应商垫款合计 ' + money(supplierSum);
   }
 
+  function render() {
+    const income = allIncome.filter(function (item) {
+      return keyword === '' ||
+        (item.date + ' ' + item.customer + ' ' + item.category + ' ' + item.amount + ' ' + item.status)
+          .toLowerCase().indexOf(keyword) !== -1;
+    });
+    const debts = allDebts.filter(function (d) {
+      return keyword === '' ||
+        (d.name + ' ' + d.type + ' ' + d.amount + ' ' + d.since)
+          .toLowerCase().indexOf(keyword) !== -1;
+    });
+
+    renderIncome(income);
+    renderDebts(debts, '客户尾款', 'debtCustomerBody');
+    renderDebts(debts, '供应商垫款', 'debtSupplierBody');
+    renderDebtSum(debts);
+  }
+
+  Search.addEventListener('input', function () {
+    keyword = Search.value.trim().toLowerCase();
+    render();
+  });
+
+  // 支持从全局搜索带 ?q= 进来自动筛选
+  const fromUrl = params.get('q');
+  if (fromUrl) {
+    Search.value = fromUrl;
+    keyword = fromUrl.trim().toLowerCase();
+  }
+
   Promise.all([Api.ledger.income(), Api.ledger.debts()])
     .then(function (result) {
-      const income = result[0];
-      const debts = result[1];
-      renderIncome(income);
-      renderDebts(debts, '客户尾款', 'debtCustomerBody');
-      renderDebts(debts, '供应商垫款', 'debtSupplierBody');
-      renderDebtSum(debts);
+      allIncome = result[0];
+      allDebts = result[1];
+      render();
     })
     .catch(function (error) {
       document.getElementById('incomeBody').innerHTML =

@@ -238,6 +238,16 @@
       if (products.length > 0) {
         currentProductId = products[0].id;
       }
+      // 支持从全局搜索带 ?q= 进来，自动选中匹配的品类
+      const fromUrl = new URLSearchParams(location.search).get('q');
+      if (fromUrl) {
+        const exact = products.find(function (p) { return p.name === fromUrl; });
+        const fuzzy = products.find(function (p) {
+          return p.name.indexOf(fromUrl) !== -1 || fromUrl.indexOf(p.name) !== -1;
+        });
+        const matched = exact || fuzzy;
+        if (matched) currentProductId = matched.id;
+      }
       renderProducts();
       syncProduct();
     })

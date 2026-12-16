@@ -9,11 +9,28 @@
   const modal = document.getElementById('addModal');
   const form = document.getElementById('addForm');
   const formError = document.getElementById('formError');
+  const searchInput = document.getElementById('searchInput');
 
   let products = [];
+  let keyword = '';
+
+  function filtered() {
+    if (keyword === '') return products;
+    return products.filter(function (p) {
+      return (p.name + ' ' + p.unit).toLowerCase().indexOf(keyword) !== -1;
+    });
+  }
 
   function render() {
-    productBody.innerHTML = products.map(function (p) {
+    const list = filtered();
+
+    if (list.length === 0) {
+      productBody.innerHTML = '<tr><td colspan="5" class="empty">没有找到匹配的品类，换个词试试</td></tr>';
+      priceBody.innerHTML = '<tr><td colspan="6" class="empty">没有找到匹配的品类，换个词试试</td></tr>';
+      return;
+    }
+
+    productBody.innerHTML = list.map(function (p) {
       const margin = p.price > 0 ? ((p.price - p.cost) / p.price * 100).toFixed(0) : '0';
       return '<tr>' +
         '<td>' + p.name + '</td>' +
@@ -24,7 +41,7 @@
       '</tr>';
     }).join('');
 
-    priceBody.innerHTML = products.map(function (p) {
+    priceBody.innerHTML = list.map(function (p) {
       return '<tr>' +
         '<td>' + p.name + '</td>' +
         '<td class="num">' + money(p.price) + '</td>' +
@@ -35,6 +52,11 @@
       '</tr>';
     }).join('');
   }
+
+  searchInput.addEventListener('input', function () {
+    keyword = searchInput.value.trim().toLowerCase();
+    render();
+  });
 
   /* ---------- 双 tab ---------- */
   const tabProducts = document.getElementById('tabProducts');
@@ -114,9 +136,15 @@
       });
   });
 
+  /* ---------- 初始化：支持从全局搜索带 ?q= 进来自动筛选 ---------- */
   Api.products.list()
     .then(function (list) {
       products = list;
+      const fromUrl = new URLSearchParams(location.search).get('q');
+      if (fromUrl) {
+        searchInput.value = fromUrl;
+        keyword = fromUrl.trim().toLowerCase();
+      }
       render();
     })
     .catch(function (error) {

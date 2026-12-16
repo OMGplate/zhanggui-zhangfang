@@ -4,7 +4,9 @@
   const Body = document.getElementById('todoBody');
   const Empty = document.getElementById('emptyText');
   const Reminder = document.getElementById('overdueBar');
+  const Search = document.getElementById('searchInput');
   let filter = 'all';
+  let keyword = '';
   let allTodos = [];
 
   function startOfToday() {
@@ -28,6 +30,13 @@
     // 员工只看自己的任务
     if (App.isEmployee) {
       list = list.filter(function (t) { return t.owner === App.user.account; });
+    }
+
+    if (keyword !== '') {
+      list = list.filter(function (t) {
+        return (t.task + ' ' + t.project + ' ' + t.customer + ' ' + t.ownerName + ' ' + t.due)
+          .toLowerCase().indexOf(keyword) !== -1;
+      });
     }
 
     if (filter === 'pending') list = list.filter(function (t) { return !t.done; });
@@ -56,6 +65,9 @@
       '</tr>';
     }).join('');
 
+    Empty.querySelector('p').textContent = keyword !== ''
+      ? '没有找到匹配的任务，换个词试试。'
+      : '暂无任务。去「员工报价」成交一单，这里会自动生成待办。';
     Empty.hidden = list.length > 0;
 
     // 逾期提醒条（不受筛选影响，但员工只统计自己的任务）
@@ -91,6 +103,18 @@
       render();
     });
   });
+
+  Search.addEventListener('input', function () {
+    keyword = Search.value.trim().toLowerCase();
+    render();
+  });
+
+  // 支持从全局搜索带 ?q= 进来自动筛选
+  const fromUrl = new URLSearchParams(location.search).get('q');
+  if (fromUrl) {
+    Search.value = fromUrl;
+    keyword = fromUrl.trim().toLowerCase();
+  }
 
   reload().catch(function (error) {
     Body.innerHTML = '<tr><td colspan="6" class="empty">加载失败：' + error.message + '</td></tr>';
