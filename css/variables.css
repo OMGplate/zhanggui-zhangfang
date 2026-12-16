@@ -44,11 +44,11 @@
   --color-border-light: #E3C98F;
   --color-border-input: #9C7444;
 
-  /* 字号层级 */
-  --font-size-title: 24px;
-  --font-size-section: 18px;
-  --font-size-body: 14px;
-  --font-size-aux: 12px;
+  /* 字号层级：整体调大，照顾年纪大的用户 */
+  --font-size-title: 28px;
+  --font-size-section: 22px;
+  --font-size-body: 16px;
+  --font-size-aux: 14px;
 
   /* 行高与字重：像素字体只用 400，避免合成加粗发虚 */
   --line-height-base: 1.7;
@@ -75,6 +75,6 @@
   --shadow-pop: 6px 6px 0 var(--shadow-color);
 
   /* 控件尺寸 */
-  --control-height: 40px;
+  --control-height: 44px;
   --table-row-height: 48px;
 }

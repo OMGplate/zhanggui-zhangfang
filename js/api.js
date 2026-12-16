@@ -223,9 +223,16 @@
           if (bulk) optionNames.push('量大');
           if (old) optionNames.push('老客户');
 
+          // 单号按成交时间生成：BJ + 年月日 + "-" + 时分秒，例如 BJ20261216-220358
+          const now = new Date();
+          const pad2 = function (n) { return String(n).padStart(2, '0'); };
+          const stamp =
+            now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) +
+            '-' + pad2(now.getHours()) + pad2(now.getMinutes()) + pad2(now.getSeconds());
+
           resolve({
             quote: {
-              number: 'BJ' + String(Math.floor(1000 + Math.random() * 9000)),
+              number: 'BJ' + stamp,
               customer: customer,
               productName: p.name,
               unit: p.unit,

@@ -126,7 +126,7 @@
     warnText.classList.toggle('is-hint', !validQty);
 
     if (!validQty) {
-      warnText.textContent = '填个数量就能看到报价';
+      warnText.textContent = '';
       dealBtn.disabled = true;
       dealBtn.textContent = '成交，生成待办';
     } else if (below) {

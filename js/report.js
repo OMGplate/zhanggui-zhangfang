@@ -18,13 +18,13 @@
         color: COLORS,
         textStyle: { fontFamily: FONT },
         tooltip: { trigger: 'item', formatter: '{b}：{c} 元（{d}%）' },
-        legend: { bottom: 0, textStyle: { fontSize: 12 } },
+        legend: { bottom: 0, textStyle: { fontSize: 14 } },
         series: [{
           type: 'pie',
           radius: ['40%', '68%'],
           center: ['50%', '44%'],
           avoidLabelOverlap: true,
-          label: { formatter: '{b}\n{d}%', fontSize: 12 },
+          label: { formatter: '{b}\n{d}%', fontSize: 14 },
           data: rows.map(function (r) { return { name: r.name, value: r.profit }; })
         }]
       });
@@ -35,8 +35,8 @@
         textStyle: { fontFamily: FONT },
         tooltip: { trigger: 'axis', formatter: function (p) { return p[0].name + '：' + p[0].value + ' 元'; } },
         grid: { left: 48, right: 16, top: 24, bottom: 40 },
-        xAxis: { type: 'category', data: rows.map(function (r) { return r.name; }), axisLabel: { fontSize: 12 } },
-        yAxis: { type: 'value', axisLabel: { fontSize: 12 } },
+        xAxis: { type: 'category', data: rows.map(function (r) { return r.name; }), axisLabel: { fontSize: 14 } },
+        yAxis: { type: 'value', axisLabel: { fontSize: 14 } },
         series: [{
           type: 'bar',
           barMaxWidth: 36,

@@ -46,7 +46,7 @@
       const overdue = isOverdue(t);
       const doneStyle = t.done ? ' style="color: var(--color-text-placeholder); text-decoration: line-through;"' : '';
       const dueStyle = overdue ? ' style="color: var(--color-danger); font-weight: 500;"' : '';
-      return '<tr>' +
+      return '<tr' + (overdue ? ' class="is-overdue"' : '') + '>' +
         '<td><input type="checkbox" data-id="' + t.id + '"' + (t.done ? ' checked' : '') + ' aria-label="标记完成"></td>' +
         '<td' + doneStyle + '>' + t.task + '</td>' +
         '<td' + doneStyle + '>' + t.project + '</td>' +

@@ -320,6 +320,45 @@ a.btn {
   text-align: right;
 }
 
+/* ---------- 逾期待办：红底 + 左侧红光带 + 扫光 ---------- */
+.data-table tbody tr.is-overdue td {
+  background-color: #FFE3D6;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 100%);
+  background-size: 60% 100%;
+  background-repeat: no-repeat;
+  animation: overdue-sweep 2.8s linear infinite;
+}
+
+.data-table tbody tr.is-overdue td:first-child {
+  box-shadow: inset 8px 0 0 var(--color-danger);
+}
+
+.data-table tbody tr.is-overdue td:nth-child(2),
+.data-table tbody tr.is-overdue td:nth-child(3) {
+  color: #7E1F16;
+}
+
+.data-table tbody tr.is-overdue .tag {
+  animation: overdue-blink 1.4s steps(2, end) infinite;
+}
+
+@keyframes overdue-sweep {
+  0% { background-position: -80% 0; }
+  100% { background-position: 180% 0; }
+}
+
+@keyframes overdue-blink {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(178, 58, 46, 0.45); }
+  50% { box-shadow: 0 0 0 3px rgba(178, 58, 46, 0.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-table tbody tr.is-overdue td,
+  .data-table tbody tr.is-overdue .tag {
+    animation: none;
+  }
+}
+
 /* ---------- 页签 ---------- */
 .tabs {
   display: flex;
