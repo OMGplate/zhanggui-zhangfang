@@ -36,7 +36,7 @@
       '<span class="brand-logo is-ip"><img class="ip-avatar" src="assets/ip/xiaomao-head.png" alt="喵掌柜"></span>' +
       '<div>' +
         '<p class="brand-name">掌柜账房</p>' +
-        '<p class="brand-sub">模拟演示版</p>' +
+        '<p class="brand-sub" id="brandSub">模拟演示版</p>' +
       '</div>' +
     '</div>' +
     '<nav class="nav">' + links + '</nav>' +
@@ -46,6 +46,10 @@
   const topbar = document.getElementById('topbar');
   topbar.innerHTML =
     '<h1 class="topbar-title">' + pageTitle + '</h1>' +
+    '<div class="topbar-shop">' +
+      '<select id="shopSelect" class="shop-select" aria-label="选择店铺"></select>' +
+      '<button class="btn btn-sm" id="newShopBtn" type="button" hidden>＋ 新店铺</button>' +
+    '</div>' +
     '<div class="topbar-search">' +
       '<input id="globalSearch" type="search" placeholder="搜品类、待办、收支、欠款…（Ctrl+K）" autocomplete="off" aria-label="全局搜索">' +
       '<div class="search-results" id="searchResults" hidden></div>' +
@@ -220,6 +224,121 @@
       searchInput.focus();
     }
   });
+
+  /* ---------- 店铺切换 & 新建店铺（行业模块） ---------- */
+  const shopSelect = document.getElementById('shopSelect');
+  const newShopBtn = document.getElementById('newShopBtn');
+  const brandSub = document.getElementById('brandSub');
+  let shopList = [];
+  let moduleList = [];
+
+  function loadShops() {
+    return Promise.all([Api.shops.list(), Api.shops.currentId(), Api.modules.list()])
+      .then(function (res) {
+        shopList = res[0];
+        const currentId = res[1];
+        moduleList = res[2];
+
+        shopSelect.innerHTML = shopList.map(function (s) {
+          const mod = moduleList.find(function (m) { return m.id === s.moduleId; });
+          const label = s.name + '（' + (mod ? mod.name : s.moduleId) + '）';
+          return '<option value="' + s.id + '"' + (s.id === currentId ? ' selected' : '') + '>' + esc(label) + '</option>';
+        }).join('');
+
+        const currentShop = shopList.find(function (s) { return s.id === currentId; });
+        if (currentShop && brandSub) brandSub.textContent = currentShop.name;
+
+        if (isBoss) newShopBtn.hidden = false;
+      })
+      .catch(function () { /* 店铺加载失败时不影响页面基本使用 */ });
+  }
+
+  loadShops();
+
+  shopSelect.addEventListener('change', function () {
+    Api.shops.setCurrent(shopSelect.value)
+      .then(function () { window.location.reload(); })
+      .catch(function (error) { alert(error.message); });
+  });
+
+  if (isBoss) {
+    // 新建店铺弹窗：先选模块，再起名
+    const modalHost = document.createElement('div');
+    modalHost.innerHTML =
+      '<div class="modal-mask" id="shopModal" hidden>' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="shopModalTitle">' +
+          '<div class="modal-head">' +
+            '<h2 id="shopModalTitle">新建店铺</h2>' +
+            '<button class="btn btn-sm" id="shopModalClose" type="button">关闭</button>' +
+          '</div>' +
+          '<div class="modal-body">' +
+            '<label class="form-item">' +
+              '<span class="form-label"><span class="req">*</span>店铺名称</span>' +
+              '<input class="form-control" id="shopNameInput" type="text" maxlength="16" placeholder="例如：分店 / 二楼广告店">' +
+            '</label>' +
+            '<div class="form-item" style="margin-top: 16px;">' +
+              '<span class="form-label"><span class="req">*</span>行业模块</span>' +
+              '<div class="module-options" id="moduleOptions"></div>' +
+            '</div>' +
+            '<p class="error-text" id="shopError" role="alert"></p>' +
+          '</div>' +
+          '<div class="modal-foot">' +
+            '<button class="btn" id="shopCancel" type="button">取消</button>' +
+            '<button class="btn btn-primary" id="shopCreate" type="button">创建店铺</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modalHost.firstChild);
+
+    const shopModal = document.getElementById('shopModal');
+
+    function renderModuleOptions() {
+      const container = document.getElementById('moduleOptions');
+      const firstReady = moduleList.find(function (m) { return m.status === 'ready'; });
+      container.innerHTML = moduleList.map(function (m) {
+        const ready = m.status === 'ready';
+        const checked = ready && m === firstReady;
+        return '<label class="module-option' + (ready ? '' : ' is-disabled') + '">' +
+          '<input type="radio" name="shopModule" value="' + m.id + '"' + (ready ? '' : ' disabled') + (checked ? ' checked' : '') + '>' +
+          '<span class="module-name">' + esc(m.name) + '</span>' +
+          '<span class="module-desc">' + esc(m.desc || '') + '</span>' +
+          (ready ? '' : '<span class="tag tag-neutral">即将开放</span>') +
+        '</label>';
+      }).join('');
+    }
+
+    function openShopModal() {
+      document.getElementById('shopNameInput').value = '';
+      document.getElementById('shopError').textContent = '';
+      renderModuleOptions();
+      shopModal.hidden = false;
+      document.getElementById('shopNameInput').focus();
+    }
+
+    function closeShopModal() {
+      shopModal.hidden = true;
+    }
+
+    newShopBtn.addEventListener('click', openShopModal);
+    document.getElementById('shopModalClose').addEventListener('click', closeShopModal);
+    document.getElementById('shopCancel').addEventListener('click', closeShopModal);
+    shopModal.addEventListener('click', function (event) {
+      if (event.target === shopModal) closeShopModal();
+    });
+
+    document.getElementById('shopCreate').addEventListener('click', function () {
+      const name = document.getElementById('shopNameInput').value.trim();
+      const errorEl = document.getElementById('shopError');
+      if (name === '') { errorEl.textContent = '先给店铺起个名字'; return; }
+      const checked = document.querySelector('input[name="shopModule"]:checked');
+      if (!checked) { errorEl.textContent = '请选择一个行业模块'; return; }
+
+      Api.shops.create({ name: name, moduleId: checked.value })
+        .then(function (shop) { return Api.shops.setCurrent(shop.id); })
+        .then(function () { window.location.reload(); })
+        .catch(function (error) { errorEl.textContent = error.message; });
+    });
+  }
 
   /* ---------- 权限守卫：无权的页面直接显示提示，不加载页面脚本 ---------- */
   if (current && current.roles.indexOf(user.role) === -1) {

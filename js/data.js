@@ -1,20 +1,17 @@
-/* 模拟数据：页面只负责渲染，数据统一从这里取
- * 首次读取时写入 localStorage，之后新增/成交等操作都改 localStorage
+/* 本地数据层：支持多店铺 + 行业模块
+ * 店铺列表存在 zzkf.shops，当前店铺 id 存在 zzkf.currentShopId
+ * 每个店铺的 business 数据存在 zzkf.<shopId>.products / todos / income / debts
+ * 账号表 zzkf.users 是全局的（同一个浏览器里共享）
  */
 (function () {
+  const PREFIX = 'zzkf.';
+
   const seed = {
     users: [
       { account: 'admin', password: '123456', role: 'boss', roleText: '老板' },
       { account: 'staff', password: '123456', role: 'employee', roleText: '员工' }
     ],
-    products: [
-      { id: 'p1', name: '喷绘', unit: '平米', price: 25, cost: 18, urgent: 1.3, bulk: 0.75, old: 0.92 },
-      { id: 'p2', name: '写真', unit: '平米', price: 45, cost: 30, urgent: 1.3, bulk: 0.8, old: 0.92 },
-      { id: 'p3', name: 'KT 板', unit: '张', price: 60, cost: 38, urgent: 1.3, bulk: 0.8, old: 0.92 },
-      { id: 'p4', name: '名片', unit: '盒', price: 30, cost: 18, urgent: 1.3, bulk: 0.8, old: 0.9 },
-      { id: 'p5', name: '横幅', unit: '米', price: 12, cost: 7, urgent: 1.3, bulk: 0.8, old: 0.92 },
-      { id: 'p6', name: '展架', unit: '套', price: 80, cost: 55, urgent: 1.3, bulk: 0.85, old: 0.92 }
-    ],
+    // 默认店铺 s1（广告制作店）的演示数据
     todos: [
       { id: 't1', project: '张先生 - 喷绘 12㎡', customer: '张先生', task: '安排设计', owner: 'staff', ownerName: '小李', due: '2026-12-12', done: false },
       { id: 't2', project: '张先生 - 喷绘 12㎡', customer: '张先生', task: '制作生产', owner: 'wang', ownerName: '王师傅', due: '2026-12-13', done: false },
@@ -42,17 +39,19 @@
     ]
   };
 
-  const PREFIX = 'zzkf.';
+  function deepCopy(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
 
   function load(key) {
     const text = localStorage.getItem(PREFIX + key);
     if (text === null) {
-      return JSON.parse(JSON.stringify(seed[key]));
+      return Object.prototype.hasOwnProperty.call(seed, key) ? deepCopy(seed[key]) : null;
     }
     try {
       return JSON.parse(text);
     } catch (error) {
-      return JSON.parse(JSON.stringify(seed[key]));
+      return Object.prototype.hasOwnProperty.call(seed, key) ? deepCopy(seed[key]) : null;
     }
   }
 
@@ -60,5 +59,110 @@
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
   }
 
-  window.ZZ = { seed: seed, load: load, save: save };
+  /* ---------- 默认店铺 & 旧数据迁移（只在第一次运行时做） ---------- */
+  (function ensureDefaultShop() {
+    if (localStorage.getItem(PREFIX + 'shops') !== null) return;
+
+    const defaultShop = {
+      id: 's1',
+      name: '掌柜广告店',
+      moduleId: 'ad',
+      createdAt: '2026-12-16'
+    };
+    localStorage.setItem(PREFIX + 'shops', JSON.stringify([defaultShop]));
+    localStorage.setItem(PREFIX + 'currentShopId', 's1');
+
+    // 旧版本存在 zzkf.products / todos / income / debts，迁进默认店铺
+    ['products', 'todos', 'income', 'debts'].forEach(function (key) {
+      const old = localStorage.getItem(PREFIX + key);
+      if (old !== null && localStorage.getItem(PREFIX + 's1.' + key) === null) {
+        localStorage.setItem(PREFIX + 's1.' + key, old);
+      }
+      localStorage.removeItem(PREFIX + key);
+    });
+  })();
+
+  function shops() {
+    const list = load('shops');
+    return Array.isArray(list) ? list : [];
+  }
+
+  function findShop(id) {
+    const list = shops();
+    return list.find(function (s) { return s.id === id; }) || list[0] || null;
+  }
+
+  function activeShopId() {
+    const stored = localStorage.getItem(PREFIX + 'currentShopId');
+    const list = shops();
+    if (stored && list.some(function (s) { return s.id === stored; })) return stored;
+    return list.length ? list[0].id : '';
+  }
+
+  function activeShop() {
+    return findShop(activeShopId());
+  }
+
+  function moduleOf(shop) {
+    if (!shop || !window.ZZ_MODULES) return null;
+    return window.ZZ_MODULES[shop.moduleId] || null;
+  }
+
+  function activeModule() {
+    return moduleOf(activeShop());
+  }
+
+  /* ---------- 店铺级数据：zzkf.<shopId>.<key> ---------- */
+  function seedShopData(shopId, key) {
+    const shop = findShop(shopId);
+    const mod = moduleOf(shop);
+
+    if (key === 'products') {
+      return mod && mod.status === 'ready' && mod.products ? deepCopy(mod.products) : [];
+    }
+    if (shopId === 's1') {
+      if (key === 'todos') return deepCopy(seed.todos);
+      if (key === 'income') return deepCopy(seed.income);
+      if (key === 'debts') return deepCopy(seed.debts);
+    }
+    return [];
+  }
+
+  function loadShop(shopId, key) {
+    const text = localStorage.getItem(PREFIX + shopId + '.' + key);
+    if (text === null) return seedShopData(shopId, key);
+    try {
+      return JSON.parse(text);
+    } catch (error) {
+      return seedShopData(shopId, key);
+    }
+  }
+
+  function saveShop(shopId, key, value) {
+    localStorage.setItem(PREFIX + shopId + '.' + key, JSON.stringify(value));
+  }
+
+  function loadActive(key) {
+    return loadShop(activeShopId(), key);
+  }
+
+  function saveActive(key, value) {
+    saveShop(activeShopId(), key, value);
+  }
+
+  window.ZZ = {
+    seed: seed,
+    load: load,
+    save: save,
+    shops: shops,
+    findShop: findShop,
+    activeShopId: activeShopId,
+    activeShop: activeShop,
+    activeModule: activeModule,
+    loadShop: loadShop,
+    saveShop: saveShop,
+    loadActive: loadActive,
+    saveActive: saveActive,
+    deepCopy: deepCopy
+  };
 })();

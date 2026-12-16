@@ -108,12 +108,12 @@
 
     products: {
       list: function () {
-        return Promise.resolve(ZZ.load('products'));
+        return Promise.resolve(ZZ.loadActive('products'));
       },
 
       create: function (data) {
         return new Promise(function (resolve, reject) {
-          const list = ZZ.load('products');
+          const list = ZZ.loadActive('products');
           if (data.name === '') { reject(fail('品类名称不能为空')); return; }
           if (list.some(function (p) { return p.name === data.name; })) {
             reject(fail('这个品类已经存在了'));
@@ -137,7 +137,7 @@
             old: data.old
           };
           list.push(product);
-          ZZ.save('products', list);
+          ZZ.saveActive('products', list);
           resolve(product);
         });
       }
@@ -148,7 +148,7 @@
       deal: function (payload) {
         return new Promise(function (resolve, reject) {
           const user = readSession();
-          const products = ZZ.load('products');
+          const products = ZZ.loadActive('products');
           const p = products.find(function (item) { return item.id === payload.productId; });
           if (!p) { reject(fail('品类不存在')); return; }
           if (!(payload.qty > 0)) { reject(fail('请输入大于 0 的数量')); return; }
@@ -173,30 +173,40 @@
 
           const customer = payload.customer || '散客';
           const projectName = customer + ' - ' + p.name + ' ' + payload.qty + p.unit;
-          const todoLines = [
-            { task: '安排设计', due: addDays(2) },
-            { task: '制作生产', due: addDays(5) },
-            { task: '收尾款', due: addDays(9) }
-          ];
 
-          const todos = ZZ.load('todos');
+          // 待办流程来自当前店铺所属的行业模块（广告：安排设计→制作生产→收尾款）
+          const mod = ZZ.activeModule();
+          const taskPlan = (mod && mod.taskPlan) || [
+            { task: '安排设计', days: 2 },
+            { task: '制作生产', days: 5 },
+            { task: '收尾款', days: 9 }
+          ];
+          const todoLines = taskPlan.map(function (line) {
+            return { task: line.task, due: addDays(line.days) };
+          });
+
+          // 待办负责人 = 当前登录账号（修复原来写死成 staff/小李的问题）
+          const ownerAccount = user ? user.account : 'staff';
+          const ownerName = user ? user.account : '小李';
+
+          const todos = ZZ.loadActive('todos');
           const created = todoLines.map(function (line, index) {
             const todo = {
               id: 't' + Date.now() + index,
               project: projectName,
               customer: customer,
               task: line.task,
-              owner: 'staff',
-              ownerName: '小李',
+              owner: ownerAccount,
+              ownerName: ownerName,
               due: line.due,
               done: false
             };
             todos.push(todo);
             return todo;
           });
-          ZZ.save('todos', todos);
+          ZZ.saveActive('todos', todos);
 
-          const income = ZZ.load('income');
+          const income = ZZ.loadActive('income');
           income.push({
             id: 'i' + Date.now(),
             date: todayStr(),
@@ -206,9 +216,9 @@
             cost: floor,
             status: '未付'
           });
-          ZZ.save('income', income);
+          ZZ.saveActive('income', income);
 
-          const debts = ZZ.load('debts');
+          const debts = ZZ.loadActive('debts');
           debts.push({
             id: 'd' + Date.now(),
             name: customer,
@@ -216,7 +226,7 @@
             amount: total,
             since: todayStr()
           });
-          ZZ.save('debts', debts);
+          ZZ.saveActive('debts', debts);
 
           const optionNames = [];
           if (urgent) optionNames.push('加急');
@@ -250,16 +260,16 @@
 
     todos: {
       list: function () {
-        return Promise.resolve(ZZ.load('todos'));
+        return Promise.resolve(ZZ.loadActive('todos'));
       },
 
       setDone: function (id, done) {
         return new Promise(function (resolve, reject) {
-          const todos = ZZ.load('todos');
+          const todos = ZZ.loadActive('todos');
           const todo = todos.find(function (t) { return t.id === id; });
           if (!todo) { reject(fail('任务不存在')); return; }
           todo.done = done;
-          ZZ.save('todos', todos);
+          ZZ.saveActive('todos', todos);
           resolve(todo);
         });
       }
@@ -267,19 +277,19 @@
 
     ledger: {
       income: function () {
-        const list = ZZ.load('income').slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        const list = ZZ.loadActive('income').slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
         return Promise.resolve(list);
       },
       debts: function () {
-        return Promise.resolve(ZZ.load('debts'));
+        return Promise.resolve(ZZ.loadActive('debts'));
       }
     },
 
     overview: function () {
       const user = readSession();
-      const income = ZZ.load('income');
-      const debts = ZZ.load('debts');
-      const todos = ZZ.load('todos');
+      const income = ZZ.loadActive('income');
+      const debts = ZZ.loadActive('debts');
+      const todos = ZZ.loadActive('todos');
 
       const monthIncome = income.reduce(function (s, i) { return s + i.amount; }, 0);
       const monthProfit = income.reduce(function (s, i) { return s + (i.amount - i.cost); }, 0);
@@ -306,7 +316,7 @@
 
     report: {
       summary: function () {
-        const income = ZZ.load('income');
+        const income = ZZ.loadActive('income');
         const map = {};
         income.forEach(function (item) {
           if (!map[item.category]) {
@@ -339,6 +349,69 @@
           totalProfit: totalProfit,
           margin: totalRevenue > 0 ? totalProfit / totalRevenue * 100 : 0
         });
+      }
+    },
+
+    shops: {
+      list: function () {
+        return Promise.resolve(ZZ.shops());
+      },
+
+      currentId: function () {
+        return Promise.resolve(ZZ.activeShopId());
+      },
+
+      setCurrent: function (id) {
+        return new Promise(function (resolve, reject) {
+          const shop = ZZ.findShop(id);
+          if (!shop || shop.id !== id) {
+            reject(fail('店铺不存在'));
+            return;
+          }
+          localStorage.setItem('zzkf.currentShopId', id);
+          resolve(shop);
+        });
+      },
+
+      create: function (data) {
+        return new Promise(function (resolve, reject) {
+          const name = String(data.name || '').trim();
+          if (name === '') { reject(fail('店铺名称不能为空')); return; }
+
+          const list = ZZ.shops();
+          if (list.some(function (s) { return s.name === name; })) {
+            reject(fail('已经有同名店铺了'));
+            return;
+          }
+
+          const mod = window.ZZ_MODULES && window.ZZ_MODULES[data.moduleId];
+          if (!mod) { reject(fail('模块不存在')); return; }
+          if (mod.status !== 'ready') { reject(fail('这个模块还在准备中')); return; }
+
+          const shop = {
+            id: 's' + Date.now(),
+            name: name,
+            moduleId: mod.id,
+            createdAt: new Date().toLocaleString('zh-CN')
+          };
+          list.push(shop);
+          ZZ.save('shops', list);
+
+          // 新店铺按模块默认品类初始化，其余业务数据从空开始
+          ZZ.saveShop(shop.id, 'products', ZZ.deepCopy(mod.products || []));
+          ZZ.saveShop(shop.id, 'todos', []);
+          ZZ.saveShop(shop.id, 'income', []);
+          ZZ.saveShop(shop.id, 'debts', []);
+
+          resolve(shop);
+        });
+      }
+    },
+
+    modules: {
+      list: function () {
+        const map = window.ZZ_MODULES || {};
+        return Promise.resolve(Object.keys(map).map(function (key) { return map[key]; }));
       }
     }
   };
@@ -421,6 +494,21 @@
 
     report: {
       summary: function () { return request('GET', '/report/summary'); }
+    },
+
+    shops: {
+      list: function () { return request('GET', '/shops'); },
+      currentId: function () {
+        return request('GET', '/shops/current').then(function (res) {
+          return res.shopId || res.id;
+        });
+      },
+      setCurrent: function (id) { return request('PATCH', '/shops/current', { shopId: id }); },
+      create: function (data) { return request('POST', '/shops', data); }
+    },
+
+    modules: {
+      list: function () { return request('GET', '/modules'); }
     }
   };
 
@@ -435,6 +523,8 @@
     ledger: impl.ledger,
     overview: impl.overview,
     report: impl.report,
+    shops: impl.shops,
+    modules: impl.modules,
     helpers: { money: money, todayStr: todayStr, addDays: addDays }
   };
 })();

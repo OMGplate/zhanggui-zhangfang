@@ -144,6 +144,67 @@
   gap: var(--space-16);
 }
 
+/* ---------- 顶栏店铺选择 ---------- */
+.topbar-shop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+
+.shop-select {
+  height: 36px;
+  max-width: 210px;
+  padding: 0 var(--space-8);
+  border: 2px solid var(--color-border-input);
+  background: #FFF8E3;
+  color: var(--color-text-main);
+  font-size: var(--font-size-aux);
+}
+
+.shop-select:focus {
+  outline: none;
+  border-color: var(--color-border);
+}
+
+/* 新建店铺弹窗里的模块选择 */
+.module-options {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.module-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 2px solid var(--color-border-light);
+  background: #FFF8E3;
+  cursor: pointer;
+}
+
+.module-option:hover {
+  border-color: var(--color-border-input);
+}
+
+.module-option.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.module-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary-dark);
+}
+
+.module-desc {
+  margin-left: auto;
+  font-size: var(--font-size-aux);
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+
 /* ---------- 顶栏全局搜索 ---------- */
 .topbar-search {
   position: relative;
@@ -750,17 +811,39 @@ a.btn {
   }
 
   .topbar {
-    height: 52px;
-    padding: 0 var(--space-16);
+    height: auto;
+    min-height: 52px;
+    padding: var(--space-8) var(--space-16);
+    flex-wrap: wrap;
+    gap: var(--space-8);
   }
 
   .topbar-title {
     display: none;
   }
 
+  .topbar-shop {
+    order: 1;
+  }
+
+  .topbar-user {
+    order: 2;
+    margin-left: auto;
+  }
+
   .topbar-search {
-    margin: 0;
+    order: 3;
+    flex-basis: 100%;
     max-width: none;
+    margin: 0;
+  }
+
+  .user-chip {
+    display: none;
+  }
+
+  .shop-select {
+    max-width: 150px;
   }
 
   .page-content {
