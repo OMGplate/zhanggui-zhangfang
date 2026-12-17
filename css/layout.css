@@ -943,8 +943,35 @@ a.btn {
 }
 
 .project-group-title {
-  font-size: var(--font-size-section);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  padding: var(--space-4) var(--space-12);
+  border: 3px solid var(--color-border);
+  background: var(--color-primary-light);
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  font-size: var(--font-size-title);
+  line-height: 1.4;
   color: var(--color-text-main);
+  text-shadow: 1px 1px 0 #FFF3CE;
+}
+
+.project-group-title::before {
+  content: "项目";
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 2px solid var(--color-border);
+  background: var(--color-primary);
+  color: var(--color-text-main);
+  font-size: var(--font-size-aux);
+  line-height: 1.5;
+  text-shadow: none;
+}
+
+.project-group.is-overdue .project-group-title {
+  background: #FBE3DA;
+  border-color: #B9564A;
 }
 
 .project-group-meta {
