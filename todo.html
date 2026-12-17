@@ -21,19 +21,11 @@
         <div class="page-head">
           <div>
             <h1>后台待办</h1>
-            <p class="page-desc">成交自动生成待办；逾期未完成的置顶标红，员工只看到自己的任务。</p>
+            <p class="page-desc">待办按项目合并展示；每个项目显示进度和当前阶段，逾期未完成的置顶标红。</p>
           </div>
         </div>
 
         <section class="reminder" id="overdueBar" hidden></section>
-
-        <section class="card" id="projectCard" hidden>
-          <div class="card-toolbar">
-            <h2 class="card-title">项目进度</h2>
-            <span class="note">按任务顺序算，全部勾完即完结</span>
-          </div>
-          <div class="project-progress" id="projectProgress"></div>
-        </section>
 
         <section class="card">
           <div class="list-search">
@@ -46,27 +38,32 @@
             <button class="tab" data-filter="done" type="button">已完成</button>
           </div>
 
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th style="width: 48px;">完成</th>
-                  <th>任务</th>
-                  <th>关联项目</th>
-                  <th>负责人</th>
-                  <th>截止日</th>
-                  <th>状态</th>
-                </tr>
-              </thead>
-              <tbody id="todoBody"></tbody>
-            </table>
-          </div>
+          <div id="todoGroups"></div>
+
           <div class="ip-empty" id="emptyText" hidden>
             <img src="assets/ip/xiaomao.png" alt="喵掌柜">
             <p>暂无任务。去「员工报价」成交一单，这里会自动生成待办。</p>
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- 取消完成确认弹窗 -->
+  <div class="modal-mask" id="confirmModal" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head">
+        <h2 id="confirmTitle">取消完成？</h2>
+        <button class="btn btn-sm" id="confirmClose" type="button">关闭</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmText" style="font-size: var(--font-size-body);"></p>
+        <p class="note" id="confirmSub" style="margin-top: 8px;"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="confirmCancel" type="button">再想想</button>
+        <button class="btn btn-primary" id="confirmOk" type="button">确定取消完成</button>
+      </div>
     </div>
   </div>
 

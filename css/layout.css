@@ -907,6 +907,64 @@ a.btn {
   color: var(--color-text-placeholder);
 }
 
+/* ---------- 按项目分组的待办 ---------- */
+.project-group {
+  border: 2px solid var(--color-border-light);
+  background: #FFF8E3;
+  margin-bottom: var(--space-16);
+}
+
+.project-group:last-child {
+  margin-bottom: 0;
+}
+
+.project-group.is-overdue {
+  border-color: #B9564A;
+}
+
+.project-group.is-done {
+  opacity: 0.84;
+}
+
+.project-group-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-bottom: 2px dashed var(--color-border-light);
+}
+
+.project-group-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+.project-group-title {
+  font-size: var(--font-size-section);
+  color: var(--color-text-main);
+}
+
+.project-group-meta {
+  font-size: var(--font-size-aux);
+  color: var(--color-text-secondary);
+}
+
+.project-group .table-wrap {
+  padding: 0 var(--space-8);
+}
+
+.project-group .data-table th {
+  background: transparent;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.confirm-modal {
+  max-width: 420px;
+}
+
 /* ---------- 窄屏 ---------- */
 @media (max-width: 768px) {
   .app-layout {
