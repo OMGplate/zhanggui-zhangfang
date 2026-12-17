@@ -5,6 +5,8 @@
   const Empty = document.getElementById('emptyText');
   const Reminder = document.getElementById('overdueBar');
   const Search = document.getElementById('searchInput');
+  const ProjectCard = document.getElementById('projectCard');
+  const ProjectBox = document.getElementById('projectProgress');
   let filter = 'all';
   let keyword = '';
   let allTodos = [];
@@ -22,6 +24,107 @@
     if (todo.done) return { text: '已完成', cls: 'tag-success' };
     if (isOverdue(todo)) return { text: '已逾期', cls: 'tag-danger' };
     return { text: '待处理', cls: 'tag-neutral' };
+  }
+
+  /* ---------- 项目进度：按同一 project 聚合，按截止日排出阶段顺序 ---------- */
+  function renderProjects() {
+    // 员工：只要项目里有自己的任务，就能看到该项目全部任务算出的进度
+    let source = allTodos.slice();
+    if (App.isEmployee) {
+      const mine = {};
+      allTodos.forEach(function (t) {
+        if (t.owner === App.user.account) mine[t.project] = true;
+      });
+      source = allTodos.filter(function (t) { return mine[t.project]; });
+    }
+
+    const groups = {};
+    source.forEach(function (t) {
+      if (!groups[t.project]) groups[t.project] = [];
+      groups[t.project].push(t);
+    });
+
+    let projects = Object.keys(groups).map(function (name) {
+      const tasks = groups[name].slice().sort(function (a, b) {
+        return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0);
+      });
+      const done = tasks.filter(function (t) { return t.done; }).length;
+      const overdue = tasks.filter(isOverdue).length;
+      const next = tasks.find(function (t) { return !t.done; }) || null;
+      return {
+        name: name,
+        tasks: tasks,
+        total: tasks.length,
+        done: done,
+        overdue: overdue,
+        next: next,
+        allDone: done === tasks.length
+      };
+    });
+
+    if (keyword !== '') {
+      projects = projects.filter(function (p) {
+        const text = p.name + ' ' + p.tasks.map(function (t) { return t.task; }).join(' ');
+        return text.toLowerCase().indexOf(keyword) !== -1;
+      });
+    }
+
+    projects.sort(function (a, b) {
+      const rankA = a.allDone ? 2 : (a.overdue > 0 ? 0 : 1);
+      const rankB = b.allDone ? 2 : (b.overdue > 0 ? 0 : 1);
+      if (rankA !== rankB) return rankA - rankB;
+      return a.tasks[0].due < b.tasks[0].due ? -1 : (a.tasks[0].due > b.tasks[0].due ? 1 : 0);
+    });
+
+    ProjectCard.hidden = projects.length === 0;
+
+    ProjectBox.innerHTML = projects.map(function (p) {
+      const percent = p.total > 0 ? Math.round(p.done / p.total * 100) : 0;
+
+      let tagHtml;
+      if (p.allDone) tagHtml = '<span class="tag tag-success">已完结</span>';
+      else if (p.overdue > 0) tagHtml = '<span class="tag tag-danger">有逾期 ' + p.overdue + ' 项</span>';
+      else if (p.done === 0) tagHtml = '<span class="tag tag-neutral">未开始</span>';
+      else tagHtml = '<span class="tag tag-primary">进行中</span>';
+
+      const stageText = p.allDone
+        ? '全部 ' + p.total + ' 项任务都已完成'
+        : (p.done === 0
+          ? '还没开始，下一步：' + p.next.task
+          : '已完成 ' + p.done + '/' + p.total + '，下一步：' + p.next.task);
+
+      const taskChips = p.tasks.map(function (t) {
+        let cls = 'project-task';
+        let mark = '· ';
+        if (t.done) {
+          cls += ' is-done';
+          mark = '✓ ';
+        } else if (isOverdue(t)) {
+          cls += ' is-overdue';
+          mark = '! ';
+        } else if (p.next && t === p.next) {
+          cls += ' is-next';
+          mark = '▶ ';
+        }
+        return '<span class="' + cls + '">' + mark + t.task + '</span>';
+      }).join('');
+
+      let cardCls = 'project-card';
+      if (p.allDone) cardCls += ' is-done';
+      if (p.overdue > 0) cardCls += ' is-overdue';
+
+      return '<article class="' + cardCls + '">' +
+        '<div class="project-head">' +
+          '<h3>' + p.name + '</h3>' +
+          tagHtml +
+        '</div>' +
+        '<p class="project-stage">' + stageText + '</p>' +
+        '<div class="project-bar"><span class="project-bar-fill" style="width: ' + percent + '%;"></span></div>' +
+        '<div class="project-tasks">' + taskChips + '</div>' +
+        '<p class="project-meta">共 ' + p.total + ' 项任务，已完成 ' + p.done + ' 项' +
+          (p.overdue > 0 ? '，逾期 ' + p.overdue + ' 项' : '') + '</p>' +
+      '</article>';
+    }).join('');
   }
 
   function render() {
@@ -78,6 +181,8 @@
     if (overdueAll.length > 0) {
       Reminder.innerHTML = '<span>有 ' + overdueAll.length + ' 项任务已逾期，已置顶标红</span>';
     }
+
+    renderProjects();
   }
 
   function reload() {

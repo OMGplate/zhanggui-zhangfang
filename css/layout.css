@@ -813,6 +813,100 @@ a.btn {
   align-self: flex-start;
 }
 
+/* ---------- 项目进度卡片 ---------- */
+.project-progress {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-12);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 2px solid var(--color-border-light);
+  background: #FFF8E3;
+}
+
+.project-card.is-overdue {
+  border-color: #B9564A;
+}
+
+.project-card.is-done {
+  opacity: 0.78;
+}
+
+.project-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.project-head h3 {
+  font-size: var(--font-size-body);
+  color: var(--color-text-main);
+}
+
+.project-stage {
+  font-size: var(--font-size-aux);
+  color: var(--color-text-secondary);
+}
+
+.project-bar {
+  height: 14px;
+  background: var(--color-lilac-light);
+  border: 2px solid var(--color-border-light);
+}
+
+.project-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.project-card.is-done .project-bar-fill {
+  background: var(--color-mint);
+}
+
+.project-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.project-task {
+  padding: 2px var(--space-8);
+  border: 2px solid var(--color-border-light);
+  background: var(--color-card);
+  font-size: var(--font-size-aux);
+  color: var(--color-text-secondary);
+}
+
+.project-task.is-done {
+  background: #DDEBC2;
+  border-color: #6E9B4A;
+  color: #2F6B27;
+}
+
+.project-task.is-next {
+  background: var(--color-primary-light);
+  border-color: var(--color-border);
+  color: var(--color-text-main);
+}
+
+.project-task.is-overdue {
+  background: #F7D7CD;
+  border-color: #B9564A;
+  color: #8E2F25;
+}
+
+.project-meta {
+  font-size: var(--font-size-aux);
+  color: var(--color-text-placeholder);
+}
+
 /* ---------- 窄屏 ---------- */
 @media (max-width: 768px) {
   .app-layout {
