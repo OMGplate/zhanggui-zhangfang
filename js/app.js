@@ -56,8 +56,8 @@
       '<div class="search-results" id="searchResults" hidden></div>' +
     '</div>' +
     '<div class="topbar-user">' +
-      '<span class="user-chip">' + user.account + '</span>' +
-      '<span class="tag ' + (isBoss ? 'tag-warning' : 'tag-success') + '">' + user.roleText + '</span>' +
+      '<span class="user-chip">' + escapeHtml(user.account) + '</span>' +
+      '<span class="tag ' + (isBoss ? 'tag-warning' : 'tag-success') + '">' + escapeHtml(user.roleText) + '</span>' +
       '<button class="btn btn-sm" id="logoutBtn" type="button">退出</button>' +
     '</div>';
 
@@ -350,7 +350,7 @@
           '<img class="ip-tip-figure" src="assets/ip/xiaomao-head.png" alt="喵掌柜">' +
           '<div>' +
             '<h2 class="card-title">当前身份无权访问</h2>' +
-            '<p class="note">「' + current.label + '」只对老板开放。当前登录身份：' + user.roleText + '。</p>' +
+            '<p class="note">「' + escapeHtml(current.label) + '」只对老板开放。当前登录身份：' + escapeHtml(user.roleText) + '。</p>' +
             '<div class="page-actions" style="margin-top: 16px;">' +
               '<a class="btn btn-primary" href="index.html">返回首页</a>' +
               '<a class="btn" href="login.html">切换身份</a>' +

@@ -665,80 +665,10 @@ a.btn {
   align-items: start;
 }
 
-.check-group {
-  display: grid;
-  gap: var(--space-8);
-}
-
-.check-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  padding: var(--space-8) var(--space-12);
-  border: 2px solid var(--color-border-light);
-  background: #FFF8E3;
-  font-size: var(--font-size-body);
-  cursor: pointer;
-}
-
-.check-item:hover {
-  border-color: var(--color-border-input);
-  background: var(--color-lilac-light);
-}
-
-.check-item input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--color-primary-dark);
-}
-
-.check-hint {
-  margin-left: auto;
-  font-size: var(--font-size-aux);
-  color: var(--color-text-placeholder);
-}
-
-.quote-result {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-12);
-  padding: var(--space-12) 0;
-  border-bottom: 1px dashed #D9BE86;
-}
-
-.quote-result:last-child {
-  border-bottom: 0;
-}
-
-.quote-result .label {
-  font-size: var(--font-size-body);
-  color: var(--color-text-secondary);
-}
-
-.quote-result .value {
-  font-size: var(--font-size-title);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-primary-dark);
-}
-
-.quote-result .value.is-danger {
-  color: var(--color-danger);
-}
-
 .warn-text {
   margin-top: var(--space-12);
   font-size: var(--font-size-aux);
   color: var(--color-danger);
-}
-
-.todo-preview {
-  margin: var(--space-12) 0 0;
-  padding-left: var(--space-16);
-  display: grid;
-  gap: var(--space-4);
-  font-size: var(--font-size-aux);
-  color: var(--color-text-secondary);
 }
 
 /* ---------- 报表 ---------- */
@@ -813,47 +743,6 @@ a.btn {
   align-self: flex-start;
 }
 
-/* ---------- 项目进度卡片 ---------- */
-.project-progress {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-12);
-}
-
-.project-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-12);
-  border: 2px solid var(--color-border-light);
-  background: #FFF8E3;
-}
-
-.project-card.is-overdue {
-  border-color: #B9564A;
-}
-
-.project-card.is-done {
-  opacity: 0.78;
-}
-
-.project-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-}
-
-.project-head h3 {
-  font-size: var(--font-size-body);
-  color: var(--color-text-main);
-}
-
-.project-stage {
-  font-size: var(--font-size-aux);
-  color: var(--color-text-secondary);
-}
-
 .project-bar {
   height: 14px;
   background: var(--color-lilac-light);
@@ -864,10 +753,6 @@ a.btn {
   display: block;
   height: 100%;
   background: var(--color-primary);
-}
-
-.project-card.is-done .project-bar-fill {
-  background: var(--color-mint);
 }
 
 .project-tasks {
@@ -900,11 +785,6 @@ a.btn {
   background: #F7D7CD;
   border-color: #B9564A;
   color: #8E2F25;
-}
-
-.project-meta {
-  font-size: var(--font-size-aux);
-  color: var(--color-text-placeholder);
 }
 
 /* ---------- 按项目分组的待办 ---------- */

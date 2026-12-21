@@ -318,7 +318,7 @@
 
           resolve({
             quote: {
-              number: 'BJ' + stamp,
+              number: 'BJ-' + String(ZZ.activeShopId()).toUpperCase() + '-' + stamp,
               customer: customer,
               productName: p.name,
               unit: p.unit,

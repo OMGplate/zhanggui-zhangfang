@@ -29,7 +29,7 @@
       reminder.hidden = false;
       reminder.innerHTML =
         '<span>有 ' + data.overdueCount + ' 项任务已逾期：' +
-        data.overdueList.slice(0, 3).map(function (t) { return t.project + ' · ' + t.task; }).join('，') +
+        data.overdueList.slice(0, 3).map(function (t) { return escapeHtml(t.project) + ' · ' + escapeHtml(t.task); }).join('，') +
         '</span>' +
         '<a class="btn btn-sm" href="todo.html">去处理</a>';
     } else {
@@ -37,7 +37,7 @@
     }
   }).catch(function (error) {
     document.getElementById('statGrid').innerHTML =
-      '<div class="empty">加载失败：' + error.message + '</div>';
+      '<div class="empty">加载失败：' + escapeHtml(error.message) + '</div>';
   });
 
   document.getElementById('roleHint').textContent =

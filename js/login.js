@@ -35,7 +35,7 @@
       companySelect.innerHTML = companies.map(function (s) {
         const mod = modules.find(function (m) { return m.id === s.moduleId; });
         const label = s.name + '（' + (mod ? mod.name : s.moduleId) + '）';
-        return '<option value="' + s.id + '"' + (s.id === currentId ? ' selected' : '') + '>' + label + '</option>';
+        return '<option value="' + s.id + '"' + (s.id === currentId ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
       }).join('');
     })
     .catch(function (error) {
@@ -154,8 +154,8 @@
       const checked = ready && m === firstReady;
       return '<label class="module-option' + (ready ? '' : ' is-disabled') + '">' +
         '<input type="radio" name="newCompanyModule" value="' + m.id + '"' + (ready ? '' : ' disabled') + (checked ? ' checked' : '') + '>' +
-        '<span class="module-name">' + m.name + '</span>' +
-        '<span class="module-desc">' + (m.desc || '') + '</span>' +
+        '<span class="module-name">' + escapeHtml(m.name) + '</span>' +
+        '<span class="module-desc">' + escapeHtml(m.desc || '') + '</span>' +
         (ready ? '' : '<span class="tag tag-neutral">待补充</span>') +
       '</label>';
     }).join('');

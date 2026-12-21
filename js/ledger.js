@@ -55,12 +55,12 @@
     } else {
       document.getElementById('incomeBody').innerHTML = income.map(function (item) {
         return '<tr>' +
-          '<td>' + item.date + '</td>' +
-          '<td>' + item.customer + '</td>' +
-          '<td>' + item.category + '</td>' +
+          '<td>' + escapeHtml(item.date) + '</td>' +
+          '<td>' + escapeHtml(item.customer) + '</td>' +
+          '<td>' + escapeHtml(item.category) + '</td>' +
           '<td class="num">' + money(item.amount) + '</td>' +
           '<td class="num">' + money(item.cost) + '</td>' +
-          '<td><span class="tag ' + (statusClass[item.status] || 'tag-neutral') + '">' + item.status + '</span></td>' +
+          '<td><span class="tag ' + (statusClass[item.status] || 'tag-neutral') + '">' + escapeHtml(item.status) + '</span></td>' +
         '</tr>';
       }).join('');
     }
@@ -84,9 +84,9 @@
       const color = over ? 'var(--color-danger)' : 'var(--color-warning)';
       const tagCls = over ? 'tag-danger' : 'tag-warning';
       return '<tr>' +
-        '<td>' + d.name + '</td>' +
+        '<td>' + escapeHtml(d.name) + '</td>' +
         '<td class="num">' + money(d.amount) + '</td>' +
-        '<td>' + d.since + '</td>' +
+        '<td>' + escapeHtml(d.since) + '</td>' +
         '<td class="num" style="color: ' + color + '; font-weight: 500;">' + days + ' 天</td>' +
         '<td><span class="tag ' + tagCls + '">' + (over ? '超 30 天' : '30 天内') + '</span></td>' +
       '</tr>';
@@ -140,6 +140,6 @@
     })
     .catch(function (error) {
       document.getElementById('incomeBody').innerHTML =
-        '<tr><td colspan="6" class="empty">加载失败：' + error.message + '</td></tr>';
+        '<tr><td colspan="6" class="empty">加载失败：' + escapeHtml(error.message) + '</td></tr>';
     });
 })();

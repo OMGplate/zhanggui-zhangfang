@@ -53,7 +53,7 @@
       cls += ' is-next';
       mark = '▶ ';
     }
-    return '<span class="' + cls + '">' + mark + t.task + '</span>';
+    return '<span class="' + cls + '">' + mark + escapeHtml(t.task) + '</span>';
   }
 
   function render() {
@@ -112,8 +112,8 @@
       const stageText = g.allDone
         ? '全部 ' + g.total + ' 项任务都已完成'
         : (g.done === 0
-          ? '还没开始，下一步：' + g.next.task
-          : '已完成 ' + g.done + '/' + g.total + '，下一步：' + g.next.task);
+          ? '还没开始，下一步：' + escapeHtml(g.next.task)
+          : '已完成 ' + g.done + '/' + g.total + '，下一步：' + escapeHtml(g.next.task));
 
       const chips = g.allTasks.map(function (t) { return taskChip(t, g.next); }).join('');
 
@@ -123,10 +123,10 @@
         const doneStyle = t.done ? ' style="color: var(--color-text-placeholder); text-decoration: line-through;"' : '';
         const dueStyle = overdue ? ' style="color: var(--color-danger); font-weight: 500;"' : '';
         return '<tr' + (overdue ? ' class="is-overdue"' : '') + '>' +
-          '<td><input type="checkbox" data-id="' + t.id + '"' + (t.done ? ' checked' : '') + ' aria-label="标记完成"></td>' +
-          '<td' + doneStyle + '>' + t.task + '</td>' +
-          '<td>' + t.ownerName + '</td>' +
-          '<td' + dueStyle + '>' + t.due + '</td>' +
+          '<td><input type="checkbox" data-id="' + escapeHtml(t.id) + '"' + (t.done ? ' checked' : '') + ' aria-label="标记完成"></td>' +
+          '<td' + doneStyle + '>' + escapeHtml(t.task) + '</td>' +
+          '<td>' + escapeHtml(t.ownerName) + '</td>' +
+          '<td' + dueStyle + '>' + escapeHtml(t.due) + '</td>' +
           '<td><span class="tag ' + status.cls + '">' + status.text + '</span></td>' +
         '</tr>';
       }).join('');
@@ -138,7 +138,7 @@
       return '<article class="' + groupCls + '">' +
         '<div class="project-group-head">' +
           '<div class="project-group-top">' +
-            '<h2 class="project-group-title">' + g.name + '</h2>' +
+            '<h2 class="project-group-title">' + escapeHtml(g.name) + '</h2>' +
             tagHtml +
           '</div>' +
           '<p class="project-group-meta">' + stageText + ' · 共 ' + g.total + ' 项，已完成 ' + g.done + ' 项' +
@@ -265,6 +265,6 @@
   }
 
   reload().catch(function (error) {
-    Body.innerHTML = '<p class="empty">加载失败：' + error.message + '</p>';
+    Body.innerHTML = '<p class="empty">加载失败：' + escapeHtml(error.message) + '</p>';
   });
 })();

@@ -54,9 +54,9 @@
     productGrid.innerHTML = products.map(function (p) {
       const active = p.id === currentProductId;
       return '<button type="button" class="product-tile' + (active ? ' is-active' : '') + '" data-id="' + p.id + '">' +
-        '<span class="tile-name">' + p.name + '</span>' +
-        '<span class="tile-meta">按' + p.unit + '</span>' +
-        '<span class="tile-price">' + money(p.price) + ' / ' + p.unit + '</span>' +
+        '<span class="tile-name">' + escapeHtml(p.name) + '</span>' +
+        '<span class="tile-meta">按' + escapeHtml(p.unit) + '</span>' +
+        '<span class="tile-price">' + money(p.price) + ' / ' + escapeHtml(p.unit) + '</span>' +
         (active ? '<span class="tile-check">✓ 已选</span>' : '') +
       '</button>';
     }).join('');
@@ -211,15 +211,15 @@
       .then(function (result) {
         const q = result.quote;
         quoteCardBody.innerHTML =
-          '<div class="slip-row"><span>单号</span><span>' + q.number + '</span></div>' +
-          '<div class="slip-row"><span>客户</span><span>' + q.customer + '</span></div>' +
-          '<div class="slip-row"><span>品类</span><span>' + q.productName + '（按' + q.unit + '）</span></div>' +
-          '<div class="slip-row"><span>数量</span><span>' + q.qty + ' ' + q.unit + '</span></div>' +
-          '<div class="slip-row"><span>调整项</span><span>' + q.optionsText + '</span></div>' +
+          '<div class="slip-row"><span>单号</span><span>' + escapeHtml(q.number) + '</span></div>' +
+          '<div class="slip-row"><span>客户</span><span>' + escapeHtml(q.customer) + '</span></div>' +
+          '<div class="slip-row"><span>品类</span><span>' + escapeHtml(q.productName) + '（按' + escapeHtml(q.unit) + '）</span></div>' +
+          '<div class="slip-row"><span>数量</span><span>' + q.qty + ' ' + escapeHtml(q.unit) + '</span></div>' +
+          '<div class="slip-row"><span>调整项</span><span>' + escapeHtml(q.optionsText) + '</span></div>' +
           '<div class="slip-row"><span>合计报价</span><span>' + money(q.total) + '</span></div>';
 
         todoChips.innerHTML = result.todos.map(function (t) {
-          return '<span class="todo-chip">' + t.task + '<em>' + t.due + '</em></span>';
+          return '<span class="todo-chip">' + escapeHtml(t.task) + '<em>' + escapeHtml(t.due) + '</em></span>';
         }).join('');
 
         quoteCard.hidden = false;
@@ -252,7 +252,7 @@
       syncProduct();
     })
     .catch(function (error) {
-      productGrid.innerHTML = '<p class="empty">加载品类失败：' + error.message + '</p>';
+      productGrid.innerHTML = '<p class="empty">加载品类失败：' + escapeHtml(error.message) + '</p>';
       errorText.textContent = '加载品类失败：' + error.message;
     });
 })();

@@ -17,7 +17,7 @@
       pie.setOption({
         color: COLORS,
         textStyle: { fontFamily: FONT },
-        tooltip: { trigger: 'item', formatter: '{b}：{c} 元（{d}%）' },
+        tooltip: { trigger: 'item', formatter: function (p) { return escapeHtml(p.name) + '：' + p.value + ' 元（' + p.percent + '%）'; } },
         legend: { bottom: 0, textStyle: { fontSize: 14 } },
         series: [{
           type: 'pie',
@@ -33,7 +33,7 @@
       bar.setOption({
         color: [COLORS[0]],
         textStyle: { fontFamily: FONT },
-        tooltip: { trigger: 'axis', formatter: function (p) { return p[0].name + '：' + p[0].value + ' 元'; } },
+        tooltip: { trigger: 'axis', formatter: function (p) { return escapeHtml(p[0].name) + '：' + p[0].value + ' 元'; } },
         grid: { left: 48, right: 16, top: 24, bottom: 40 },
         xAxis: { type: 'category', data: rows.map(function (r) { return r.name; }), axisLabel: { fontSize: 14 } },
         yAxis: { type: 'value', axisLabel: { fontSize: 14 } },
@@ -58,7 +58,7 @@
       return '<div class="bar-list">' + list.map(function (item) {
         const percent = maxValue > 0 ? Math.round(item.value / maxValue * 100) : 0;
         return '<div class="bar-row">' +
-          '<span>' + item.name + '</span>' +
+          '<span>' + escapeHtml(item.name) + '</span>' +
           '<span class="bar-track"><span class="bar-fill" style="width: ' + percent + '%;"></span></span>' +
           '<span style="text-align: right;">' + item.value + ' 元</span>' +
         '</div>';
@@ -87,7 +87,7 @@
     })
     .catch(function (error) {
       document.getElementById('reportStats').innerHTML =
-        '<div class="empty">加载失败：' + error.message + '</div>';
+        '<div class="empty">加载失败：' + escapeHtml(error.message) + '</div>';
     });
 
   document.getElementById('exportBtn').addEventListener('click', function () {

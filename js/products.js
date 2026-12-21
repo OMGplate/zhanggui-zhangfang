@@ -33,8 +33,8 @@
     productBody.innerHTML = list.map(function (p) {
       const margin = p.price > 0 ? ((p.price - p.cost) / p.price * 100).toFixed(0) : '0';
       return '<tr>' +
-        '<td>' + p.name + '</td>' +
-        '<td>按' + p.unit + '</td>' +
+        '<td>' + escapeHtml(p.name) + '</td>' +
+        '<td>按' + escapeHtml(p.unit) + '</td>' +
         '<td class="num">' + money(p.price) + '</td>' +
         '<td class="num">' + money(p.cost) + '</td>' +
         '<td class="num">' + margin + '%</td>' +
@@ -43,7 +43,7 @@
 
     priceBody.innerHTML = list.map(function (p) {
       return '<tr>' +
-        '<td>' + p.name + '</td>' +
+        '<td>' + escapeHtml(p.name) + '</td>' +
         '<td class="num">' + money(p.price) + '</td>' +
         '<td class="num">×' + p.urgent + '</td>' +
         '<td class="num">×' + p.bulk + '</td>' +
@@ -148,6 +148,6 @@
       render();
     })
     .catch(function (error) {
-      productBody.innerHTML = '<tr><td colspan="5" class="empty">加载失败：' + error.message + '</td></tr>';
+      productBody.innerHTML = '<tr><td colspan="5" class="empty">加载失败：' + escapeHtml(error.message) + '</td></tr>';
     });
 })();
